@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tiefsee-Station</title>
+<meta name="claude:search" content="Tiefsee-Station ist ein 3D-Überlebensspiel unter Wasser in Ich-Perspektive. Man startet in einer Kapsel im Riff, sammelt Rohstoffe, achtet auf Sauerstoff, Energie und Nahrung und steckt Module zu einer begehbaren Station zusammen. Türkisfarbenes Riff, Tangwald und dunkler Graben mit leuchtenden Tieren, Lexikon zum Scannen. Allein spielbar, auf einer eigenen Cloudflare-Adresse auch zu viert. Survival- und Bauspiel für Tastatur, Maus und Touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#04202a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+<canvas id="view" tabindex="-1" aria-label="Spielansicht"></canvas>
+<div id="mask"></div><div id="hurt"></div>
+
+<div id="hud" hidden>
+  <div id="vitals"></div>
+  <div id="goal"><b id="goalT"></b><span id="goalH"></span></div>
+  <canvas id="compass"></canvas>
+  <div id="depth"><div><strong id="dNum">0</strong><small>m</small></div><span id="dMax"></span><span id="dZone"></span></div>
+  <div id="corner"><button id="bBag" aria-label="Tasche öffnen"></button><button id="bMenu" aria-label="Menü öffnen"></button></div>
+  <div id="cross"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" class="bg"/><circle cx="32" cy="32" r="22" class="fg" id="scanRing" pathLength="100"/><circle cx="32" cy="32" r="1.8" class="dot"/></svg></div>
+  <div id="prompt"></div>
+  <div id="warn" role="status"></div>
+  <div id="radio"></div>
+  <div id="buildbar" hidden><span id="bbText"></span><button id="bbOk">Hier bauen</button><button id="bbNo">Abbrechen</button></div>
+</div>
+<div id="names" aria-hidden="true"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-t="use" class="big" aria-label="Benutzen"></button><button data-t="scan" aria-label="Scannen, gedrückt halten"></button><button data-t="lamp" aria-label="Lampe"></button>
+  <button data-t="up" aria-label="Auftauchen"></button><button data-t="down" aria-label="Abtauchen"></button><button data-t="build" aria-label="Bauen"></button><button data-t="pulse" aria-label="Schreckimpuls" hidden></button><button data-t="fast" aria-label="Schnell schwimmen"></button>
+</div>
+
+<main id="title">
+  <p class="studio">Fast-Shift_J Studios</p>
+  <div class="pitch">
+    <h1>Tiefsee-Station</h1>
+    <p id="lead">Eine Kapsel im Riff, 60 Sekunden Luft und unter dir ein Graben, aus dem es singt.</p>
+    <div id="load"><i></i><span>Riff wird geladen</span></div>
+    <nav id="start" hidden><button id="sGo" class="pri"></button><button id="sNew"></button><button id="sCrew">Mit Freunden</button><button id="sHelp">Steuerung</button><button id="sSet">Einstellungen</button></nav>
+  </div>
+  <section id="lobby" aria-live="polite" hidden></section>
+  <claude-share id="tShare"></claude-share>
+</main>
+
+<section id="panel" hidden aria-label="Spielmenü">
+  <header><nav id="tabs"></nav><button id="pClose" aria-label="Schließen"></button></header>
+  <div id="body"></div>
+</section>
+<div id="dialog" hidden><div><h2 id="dgT"></h2><p id="dgP"></p><div id="dgB"></div></div></div>
+<div id="fade"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/world.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/fauna.js"></script>
+<script src="js/station.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/divers.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script type="module" src="js/net/main.js"></script>
+</body>
+</html>

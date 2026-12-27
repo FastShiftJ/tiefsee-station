@@ -1,0 +1,49 @@
+// icons.js – Bilder für Tasche, Rezepte und Lexikon entstehen aus den echten 3D-Modellen
+'use strict';
+{
+  const { GB, C, V, mixC } = TS, U = TS.U, O = 0xf0590c, PI = Math.PI;
+  const EQ = {
+    tank(g, n = 2, c = O) { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * .52; g.cyl(.24, .24, 1.1, 18, { at: [x, 0, 0], c }); g.ball(.24, 16, { at: [x, .55, 0], sc: [1, .7, 1], c }); g.ball(.24, 16, { at: [x, -.55, 0], sc: [1, .5, 1], c: 0x2a3238 }); g.cyl(.06, .06, .3, 10, { at: [x, .8, 0], c: 0xd8dcd6 }); g.cyl(.245, .245, .12, 18, { at: [x, .2, 0], c: 0xf4f0e4 }); } g.box(.5 * n, .1, .1, { at: [0, .88, 0], c: 0xd8dcd6 }); g.box(.5 * n + .1, .14, .52, { at: [0, -.15, 0], c: 0x2a3238 }); },
+    fins(g) { [-1, 1].forEach(s => { g.box(.44, .1, 1.1, { at: [s * .34, 0, -.4], rot: [.08, s * .12, 0], c: O }); g.box(.3, .12, .5, { at: [s * .28, .03, .35], rot: [0, s * .12, 0], c: 0x2a3238 }); g.torus(.17, .05, 8, 18, { at: [s * .25, .12, .5], rot: [PI / 2 - .4, 0, 0], c: 0x2a3238 });[-1, 0, 1].forEach(i => g.box(.04, .05, 1, { at: [s * .34 + i * .15, .07, -.42], rot: [.08, s * .12, 0], c: 0xffb070 })); }); },
+    net(g) { for (let i = 0; i < 9; i++) { const a = i / 9 * PI; g.torus(.62, .022, 5, 28, { at: [0, -.1, 0], rot: [0, a, 0], c: 0xe0c890 }); } for (let i = -2; i < 3; i++) g.torus(Math.sqrt(.385 - (i * .22) ** 2), .022, 5, 28, { at: [0, -.1 + i * .22, 0], rot: [PI / 2, 0, 0], c: 0xe0c890 }); g.torus(.34, .05, 8, 26, { at: [0, .48, 0], rot: [PI / 2, 0, 0], c: O }); },
+    akku(g) { g.box(.9, 1.2, .5, { c: 0x2a3238 }); g.box(.94, .22, .54, { at: [0, .3, 0], c: O }); for (let i = 0; i < 4; i++) g.box(.6, .1, .04, { at: [0, -.42 + i * .15, .26], c: 0x8ae04a, e: .9 });[-1, 1].forEach(s => g.cyl(.09, .09, .16, 12, { at: [s * .25, .68, 0], c: 0xd8dcd6 })); },
+    suit(g, c = O, t = 0) { g.ball(.52, 22, { at: [0, .45, 0], c }); g.ball(.41, 20, { at: [0, .47, .19], c: 0x0e3a48 }); g.torus(.4, .06, 8, 28, { at: [0, .47, .27], c: 0xd8dcd6 }); g.cyl(.42, .5, .2, 20, { at: [0, -.02, 0], c: 0xd8dcd6 }); g.add(new THREE.SphereGeometry(.72, 20, 10, 0, 6.3, 0, 1.6), { at: [0, -.72, 0], sc: [1.05, .95, .65], c });[-1, 1].forEach(s => { g.ball(.16, 12, { at: [s * .5, .45, 0], c: 0x2a3238 }); if (t) g.ball(.26, 14, { at: [s * .7, -.3, 0], c: t > 1 ? 0x2a3238 : 0xd8dcd6 }); }); g.box(.34, .22, .1, { at: [0, -.42, .45], c: 0x2a3238 }); g.box(.24, .1, .03, { at: [0, -.4, .51], c: t > 1 ? 0x40e8e0 : 0xffd060, e: 1 }); },
+    pulse(g) { g.cyl(.16, .2, .9, 14, { at: [0, -.4, 0], rot: [.3, 0, 0], c: 0x2a3238 }); g.cyl(.42, .22, .5, 20, { at: [0, .25, .2], rot: [1.2, 0, 0], c: O });[.5, .72, .95].forEach((r, i) => g.torus(r * .7, .03, 6, 30, { at: [0, .35 + i * .08, .6 + i * .22], rot: [-.35, 0, 0], c: 0x9af0ff, e: 1.2 })); },
+    lamp(g) { g.cyl(.4, .3, .5, 24, { rot: [PI / 2, 0, 0], c: O }); g.cyl(.36, .36, .06, 24, { at: [0, 0, .27], rot: [PI / 2, 0, 0], c: 0xc8fff4, e: 1.6 }); g.torus(.4, .05, 8, 28, { at: [0, 0, .27], c: 0x2a3238 }); g.box(.16, .5, .2, { at: [0, -.5, -.05], c: 0x2a3238 }); },
+    scoot(g) { g.add(new THREE.SphereGeometry(.42, 24, 14), { sc: [1, 1, 1.9], c: O }); g.torus(.5, .09, 8, 30, { at: [0, 0, -.72], c: 0x2a3238 }); for (let i = 0; i < 3; i++) g.box(.82, .16, .04, { at: [0, 0, -.76], rot: [.3, 0, i * PI / 3], c: 0xd8dcd6 }); g.torus(.6, .05, 8, 26, { at: [0, .1, -.1], arc: PI, c: 0x2a3238 }); g.cyl(.16, .2, .1, 16, { at: [0, 0, .8], rot: [PI / 2, 0, 0], c: 0xfff0c0, e: 1.3 }); },
+    suppe(g) { g.add(new THREE.SphereGeometry(.7, 26, 10, 0, 6.3, PI / 2, PI / 2), { c: 0xf0ede2 }); g.cyl(.66, .66, .04, 28, { at: [0, -.03, 0], c: 0xd8702a }); g.torus(.7, .05, 8, 32, { rot: [PI / 2, 0, 0], c: O }); for (let i = 0; i < 7; i++) g.ball(.1, 8, { at: [Math.cos(i * 2.4) * .12 * i ** .8, .03, Math.sin(i * 2.4) * .12 * i ** .8], sc: [1.3, .6, 1], c: i % 2 ? 0x8fc040 : 0xffe0a0 }); },
+    gel(g) { g.box(.8, 1.1, .4, { c: 0xf0ede2 }); g.box(.46, .15, .03, { at: [0, .02, .21], c: O }); g.box(.15, .46, .03, { at: [0, .02, .21], c: O }); g.cyl(.18, .18, .24, 16, { at: [0, .66, 0], c: O }); }
+  };
+  let sc, cam, rt, buf, cv, cx; const N = 176, cache = {};
+  const geoFor = k => {
+    const [kind, id] = k.split(':'), g = new GB();
+    if (kind === 'item') { if (TS.world.nodeGeo[id]) return [TS.world.nodeGeo[id]().build(), 'p']; if (id === 'fisch') return [TS.fauna.geo('funke'), 'f', 'funke']; if (id === 'kohl') return [TS.station.plant, 'h']; EQ[id](g); return [g.build(), 'p']; }
+    if (kind === 'eq') {
+      ({ flasche2: () => EQ.tank(g, 2), flasche3: () => EQ.tank(g, 2, 0x2fb8c8), flasche4: () => EQ.tank(g, 3, 0x6a4ad0), flossen: () => EQ.fins(g), netz: () => EQ.net(g), akku: () => EQ.akku(g), anzug2: () => EQ.suit(g, 0x6a9a3a), anzug3: () => EQ.suit(g, O, 1), anzug4: () => EQ.suit(g, 0x3a4a6a, 2), impuls: () => EQ.pulse(g), suppe: () => EQ.suppe(g), gel: () => EQ.gel(g), scooter: () => EQ.scoot(g), lampe2: () => EQ.lamp(g) })[id](); return [g.build(), 'p'];
+    }
+    if (kind === 'mod') { const [a, b] = TS.station.geo(id, id === 'gang' ? 5 : 6); return [a, 'h', b]; }
+    if (TS.fauna.SP[id]) return [TS.fauna.geo(id), 'f', id];
+    if (TS.world.types[id]) return [TS.world.types[id].mesh.geometry, 'p'];
+    if (id === 'wrack') { g.box(1.2, .8, 3, { at: [0, 0, 0], c: 0x7a4630 }); g.box(.8, .7, .9, { at: [0, .7, -.5], c: 0x9a5a3a }); g.cyl(.18, .2, .8, 10, { at: [0, .9, -1.1], c: O }); g.cyl(.03, .05, 1.6, 6, { at: [0, 1, .8], rot: [.3, 0, .2], c: 0x5a3626 }); g.add(new THREE.ConeGeometry(.62, 1, 4), { at: [0, 0, 2], rot: [PI / 2, PI / 4, 0], sc: [1, 1, .7], c: 0x7a4630 }); return [g.build(), 'p']; }
+    if (id === 'gerippe') { for (let i = 0; i < 9; i++) { g.ico(.16, 1, { at: [0, 0, i * .32 - 1.3], c: 0xe0dac4 }); const r = .8 * Math.sin((i + 1) / 10 * PI);[-1, 1].forEach(s => g.tube([[0, 0, i * .32 - 1.3], [s * r, -.1, i * .32 - 1.25], [s * r * .7, -r * 1.2, i * .32 - 1.15]], .05, 8, 5, { c: 0xe0dac4 })); } g.ball(.4, 12, { at: [0, 0, 1.8], sc: [.8, .7, 1.5], c: 0xe0dac4 }); return [g.build(), 'p']; }
+    if (id === 'schlot') { [[0, 0, 2], [.8, .3, 1.3], [-.7, .4, 1.5]].forEach(([x, z, h]) => { g.cyl(.16, .45, h, 10, { at: [x, h / 2, z], hs: 4, c: 0x4a4038 }); g.cyl(.19, .17, .14, 10, { at: [x, h, z], c: O, e: 1.6 }); }); return [g.build(), 'p']; }
+    if (id === 'vorposten') { const [a, b] = TS.station.geo('kuppel', 2); return [a, 'h', b]; }
+  };
+  const setU = o => { const old = {}; for (const k in o) { const v = U[k].value; old[k] = v && v.clone ? v.clone() : v; if (v && v.copy) v.copy(o[k]); else U[k].value = o[k]; } return old; };
+  TS.icon = k => {
+    if (cache[k]) return cache[k];
+    const r = TS.renderer; if (!sc) { sc = new THREE.Scene(); cam = new THREE.PerspectiveCamera(20, 1, .1, 200); rt = new THREE.WebGLRenderTarget(N, N, { samples: 4 }); buf = new Uint8Array(N * N * 4); cv = document.createElement('canvas'); cv.width = cv.height = N; cx = cv.getContext('2d'); }
+    const [geo, kind, x] = geoFor(k); let m;
+    if (kind === 'f') { m = new THREE.InstancedMesh(geo, TS.fauna.mat(x), 1); geo.setAttribute('iF', new THREE.InstancedBufferAttribute(new Float32Array([.7, x === 'rochen' ? .5 : x === 'schild' ? .35 : .05, 1, 0]), 4)); m.setMatrixAt(0, new THREE.Matrix4()); m.frustumCulled = false; }
+    else m = new THREE.Mesh(geo, kind === 'h' ? TS.station.mOn : TS.mat({}, { side: THREE.DoubleSide, gloss: .4 }));
+    if (!geo.boundingSphere) geo.computeBoundingSphere(); const b = geo.boundingSphere, s = 2 / b.radius, gr = new THREE.Group(); m.position.copy(b.center).negate(); if (k === 'item:fisch' || kind === 'f') m.position.x = 0; gr.add(m); if (kind === 'h' && x) { const gm = new THREE.Mesh(x, TS.station.mGlass); gm.position.copy(m.position); gr.add(gm); }
+    gr.scale.setScalar(s); gr.position.y = -14; sc.add(gr);
+    const dir = kind === 'f' ? (x === 'rochen' || x === 'schild' ? V(.7, .75, .7) : V(1, .22, .45)) : V(.75, .5, 1); cam.position.copy(dir.normalize().multiplyScalar(12)); cam.position.y -= 14; cam.lookAt(0, -14, 0); cam.updateMatrixWorld();
+    const zero = [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 1)), old = setU({ uSunDir: V(.35, .8, .55).normalize(), uSunCol: new THREE.Color(2.3, 2, 1.8), uAmb: new THREE.Color(.75, .75, .8), uFogD: 0, uLamp: 0, uAir: 0, uDay: 1, uExpo: 1.15, uFogCol: new THREE.Color(.1, .3, .4), uFogTop: new THREE.Color(.4, .7, .8), uPL: zero });
+    const oc = r.getClearAlpha(), ocl = r.getClearColor(new THREE.Color()); r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.render(sc, cam); r.readRenderTargetPixels(rt, 0, 0, N, N, buf); r.setRenderTarget(null); r.setClearColor(ocl, oc); setU(old); U.uPL.value = old.uPL;
+    const im = cx.createImageData(N, N); for (let y = 0; y < N; y++) im.data.set(buf.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); cx.clearRect(0, 0, N, N); cx.putImageData(im, 0, 0);
+    sc.remove(gr); return cache[k] = cv.toDataURL('image/png');
+  };
+  // Handscanner, der im Bild mitgeführt wird
+  TS.handGeo = () => { const g = new GB(); g.box(.11, .055, .2, { c: 0x2a3238 }); g.box(.118, .03, .1, { at: [0, .01, -.03], c: O }); g.box(.08, .012, .075, { at: [0, .032, .04], rot: [.25, 0, 0], c: 0x5af0e0, e: 1.3 }); g.cyl(.028, .036, .06, 14, { at: [0, .005, -.125], rot: [PI / 2, 0, 0], c: 0xd8dcd6 }); g.cyl(.022, .022, .01, 14, { at: [0, .005, -.156], rot: [PI / 2, 0, 0], c: 0xa0fff0, e: 1.4 }); for (let i = 0; i < 4; i++) g.tube([[.07, -.03, -.05 + i * .032], [.075, .02, -.052 + i * .032], [.035, .042, -.055 + i * .032]], .0155, 6, 7, { c: 0x23404c }); g.tube([[-.03, -.05, .06], [-.072, -.005, .03], [-.05, .035, .0]], .018, 6, 7, { c: 0x23404c }); g.ball(.055, 12, { at: [.01, -.05, .05], sc: [1.1, .8, 1.3], c: 0x23404c }); g.cyl(.045, .062, .3, 14, { at: [.03, -.1, .22], rot: [1.25, 0, -.15], c: 0x23404c }); g.cyl(.055, .056, .04, 14, { at: [.022, -.075, .135], rot: [1.25, 0, -.15], c: O }); return g.build(); };
+}
