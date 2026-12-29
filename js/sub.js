@@ -15,7 +15,7 @@
   B.berth = m => { const p = S.pos(m); return [p[0], p[1] + 6, p[2] - 1.2]; };
   B.seat = (n, out) => { const s = SEAT[n] || SEAT[2], u = g().sub, c = Math.cos(B.yaw), i = Math.sin(B.yaw); return out.set(u.x + s[0] * c + s[2] * i, u.y + s[1] - s[2] * Math.sin(B.pitch), u.z - s[0] * i + s[2] * c); };
   // Freier Platz neben dem Boot zum Aussteigen
-  B.beside = n => { const u = g().sub, p = V(); for (let k = 0; k < 12; k++) { const a = B.yaw + PI / 2 + (n % 2 ? PI : 0) + k * .52, r = 3.1 + (k > 5 ? 1 : 0); p.set(u.x + Math.cos(a) * r, u.y + .3, u.z - Math.sin(a) * r); const y = p.y; W.free(p, .9); if (Math.abs(p.y - y) < 2.4 && S.solids.every(o => Math.hypot(o.x - p.x, o.y - p.y, o.z - p.z) > o.r + .5)) return [p.x, p.y, p.z]; } return [u.x, u.y + 2.6, u.z]; };
+  B.beside = n => { const u = g().sub, p = V(); for (let k = 0; k < 12; k++) { const a = B.yaw + PI / 2 + (n % 2 ? PI : 0) + k * .52, r = 3.1 + (k > 5 ? 1 : 0); p.set(u.x + Math.cos(a) * r, u.y + .3, u.z - Math.sin(a) * r); const y = p.y; W.free(p, .9); if (Math.abs(p.y - y) < 2.4 && S.solids.every(o => Math.hypot(o.x - p.x, o.y - p.y, o.z - p.z) > o.r + .5)) return [p.x, p.y, p.z]; } return [u.x + Math.sin(B.yaw) * 4, Math.min(u.y + 3.4, -.4), u.z + Math.cos(B.yaw) * 4]; };
   B.dockNear = () => { const u = g().sub; return S.mods.find(m => { if (m.t !== 'dock') return false; const b = B.berth(m); return Math.hypot(b[0] - u.x, b[1] - u.y, b[2] - u.z) < 12; }); };
   B.near = P => { const u = g().sub; return u ? Math.hypot(u.x + Math.sin(B.yaw) * .8 - P.x, u.y - P.y, u.z + Math.cos(B.yaw) * .8 - P.z) : 99; };
 

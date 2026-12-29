@@ -53,6 +53,7 @@
   };
   // Namensschild
   const tag = (o, p, dist, cam) => {
+      if (p.s && p.s.ride && TS.sim.me.s.ride) return; // an Bord kennt man sich
       v.copy(p.P); v.y += .42; v.project(cam); if (v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && dist < 70 && !TS.ui.open) { o.tag.hidden = false; o.tag.style.transform = `translate(-50%,-100%) translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v.y) / 2 * innerHeight).toFixed(1)}px)`; o.tag.style.opacity = clamp(1.25 - dist / 70, .35, 1); }
   };
   // Lampen der anderen beleuchten Boden und Tiere vor ihnen

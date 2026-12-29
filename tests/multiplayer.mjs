@@ -1,9 +1,12 @@
 // Mehrspielertest mit echtem Vermittler (wrangler dev --local) und echten Browsern (Playwright).
 // Aufruf: npm test                     alle Abläufe
-//         node tests/multiplayer.mjs http   nur einer: ws | http | gemischt | voll | eigen
+//         node tests/multiplayer.mjs http   nur einer: ws | http | gemischt | voll | eigen | boot
 // Braucht Playwright: npm install --no-save playwright && npx playwright install chromium
 import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 let chromium;
 try {
@@ -23,7 +26,7 @@ let bad = 0, good = 0;
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 async function startWorker() {
-  const w = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--inspector-port', '0'], { stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
+  const w = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--inspector-port', '0', '--persist-to', mkdtempSync(join(tmpdir(), 'tiefsee-'))], { stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } });
   let log = '';
   w.stdout.on('data', (d) => { log += d; });
   w.stderr.on('data', (d) => { log += d; });
@@ -364,12 +367,94 @@ async function own(t, browser) {
   await Promise.all([host, ben].map((p) => p.close()));
 }
 
+/** Bootsdock, gemeinsame Fahrt, Lecks und Stromausfall, Weggang am Steuer. */
+async function boat(t, browser) {
+  const { host, guests, all, code } = await setup(t, browser, ['ws', 'ws', 'http']);
+  const [ben, cem] = guests;
+  await launch(all);
+  // Station mit Dock, Zufall aus
+  await host.do(() => { TS.alarm.enabled = false; for (const k in TS.ITEMS) TS.g.store[k] = 90; TS.g.lex.wrack = 1; for (const [m, i, j] of [['gang', 1, 0], ['kraft', 2, 0], ['gang', 0, 1], ['dock', 0, 2]]) TS.sim.emit('add', m, 0, i, j, 0, 0); });
+  await Promise.all(guests.map((p) => p.until('sieht das Dock', () => TS.station.mods.some((m) => m.t === 'dock'))));
+  const toDock = async (dx) => {
+    const { set, P } = TS.game.dbg, p = TS.station.pos(TS.station.mods.find((m) => m.t === 'dock')), z0 = P.z;
+    for (let i = 1; i <= 3; i++) { set({ pos: [p[0] + dx * i / 3, p[1] + 1.62, z0 + (p[2] + 1.4 - z0) * i / 3] }); await new Promise((r) => { setTimeout(r, 200); }); }
+  };
+  for (const [i, p] of all.entries()) await p.do(toDock, [0, 1.2, -1.2][i]);
+  await ben.do(() => TS.game.ask('boat', { k: 'boot' }));
+  await Promise.all(all.map((p) => p.until('sieht das neue Boot am Dock', () => TS.g.sub?.dock === 0)));
+  await cem.do(() => TS.game.ask('boat', { k: 'arm' }));
+  await ben.do(() => TS.game.ask('boat', { k: 'sonar' }));
+  await Promise.all(all.map((p) => p.until('Greifarm und Sonar eingebaut', () => TS.g.sub.eq.arm === 1 && TS.g.sub.eq.sonar === 1)));
+  // Ben steuert, Cem und Anna fahren mit
+  for (const [i, p] of [ben, cem, host].entries()) {
+    await p.do(() => TS.game.ask('board'));
+    await p.until(`sitzt auf Platz ${i + 1}`, (n) => TS.g.ride === n, i + 1);
+  }
+  await Promise.all(all.map((p) => p.until('sieht alle drei an Bord', () => TS.sim.players.every((q) => q.s.ride > 0))));
+  await ben.do(() => TS.game.ask('undock'));
+  await cem.until('Boot hat abgelegt', () => TS.g.sub.dock === -1);
+  const from = await host.do(() => [TS.g.sub.x, TS.g.sub.z]);
+  await ben.do(() => TS.game.dbg.set({ yaw: Math.PI / 2, pitch: 0 }));
+  await ben.page.keyboard.down('KeyW');
+  await sleep(5000);
+  await ben.page.keyboard.up('KeyW');
+  await sleep(5000); // ausrollen lassen
+  const at = await Promise.all(all.map((p) => p.do(() => [TS.g.sub.x, TS.g.sub.y, TS.g.sub.z, TS.game.dbg.P.x, TS.game.dbg.P.z])));
+  t.check(Math.hypot(at[0][0] - from[0], at[0][2] - from[1]) > 8, `Das Boot ist ${Math.hypot(at[0][0] - from[0], at[0][2] - from[1]).toFixed(0)} m gefahren`);
+  t.check(at.every((a) => Math.hypot(a[0] - at[1][0], a[1] - at[1][1], a[2] - at[1][2]) < 0.6), 'Das Boot steht überall am selben Ort');
+  t.check(at.every((a) => Math.hypot(a[0] - a[3], a[2] - a[4]) < 3.2), 'Mitfahrende bleiben im Boot');
+  // Greifarm und Sonar
+  const ore = await ben.do(() => { const u = TS.g.sub; return TS.world.nodes.filter((o) => TS.g.taken[o.id] === undefined).sort((a, b) => Math.hypot(a.x - u.x, a.z - u.z) - Math.hypot(b.x - u.x, b.z - u.z))[0]; });
+  await ben.do(async (o) => { const { set, P } = TS.game.dbg; for (let i = 0; i < 40 && Math.hypot(o.x - P.x, o.z - P.z) > 5; i++) { const l = Math.hypot(o.x - P.x, o.z - P.z); set({ pos: [P.x + (o.x - P.x) / l * 3, Math.max(P.y, o.y + 4), P.z + (o.z - P.z) / l * 3] }); await new Promise((r) => { setTimeout(r, 180); }); } await new Promise((r) => { setTimeout(r, 300); }); TS.game.ask('node', { i: o.id }); }, ore);
+  await cem.until('Greifarm hat gesammelt', (i) => TS.g.taken[i] !== undefined, ore.id);
+  await cem.do((i) => TS.game.ask('node', { i }), ore.id + 1);
+  const en = await host.do(() => TS.g.sub.en);
+  await ben.do(() => TS.game.ask('pulse'));
+  await host.until('Sonar kostet Fahrakku', (e) => TS.g.sub.en < e - 2, en);
+  // Aussteigen und wieder einsteigen
+  await cem.do(() => TS.game.ask('off'));
+  await cem.until('ist ausgestiegen und schwimmt neben dem Boot', () => !TS.g.ride && !TS.g.inside && TS.sub.near(TS.game.dbg.P) < 7);
+  await ben.until('sieht Cem draußen', () => !TS.sim.byId(2).s.ride);
+  await cem.do(() => TS.game.ask('board'));
+  await cem.until('ist wieder an Bord', () => TS.g.ride === 2);
+  // Wer steuert, geht: das Boot bleibt, jemand anderes übernimmt
+  await ben.close();
+  await host.until('Autopilot für Ben, Steuer frei', () => !!TS.sim.byId(1)?.bot && !TS.sub.pilot(), null, 20000);
+  await cem.until('Steuer ist frei', () => !TS.sub.pilot());
+  await cem.do(() => TS.game.ask('helm'));
+  await cem.until('übernimmt das Steuer', () => TS.g.ride === 1);
+  // Ben kommt zurück und sieht das Boot
+  const ben2 = await Person.open(t, browser, 'Ben', 'ws', `?room=${code}`);
+  await ben2.until('ist zurück und kennt das Boot', () => TS.game.playing && TS.g.sub && TS.g.sub.dock === -1 && TS.sub.pilot()?.id === 2, null, 20000);
+  await cem.do(async () => { const { set, P } = TS.game.dbg, b = TS.sub.berth(TS.sub.dockMod()); for (let i = 0; i < 60; i++) { const d = [b[0] - P.x, b[1] + 1 - P.y, b[2] - P.z], l = Math.hypot(...d); if (l < 5) break; set({ pos: P.toArray().map((v, k) => v + d[k] / l * 3) }); await new Promise((r) => { setTimeout(r, 180); }); } await new Promise((r) => { setTimeout(r, 400); }); TS.game.ask('dock'); });
+  await Promise.all([host, cem].map((p) => p.until('nach dem Andocken im Dock', () => TS.g.inside && !TS.g.ride && TS.g.sub.dock === 0)));
+  // Leck und Stromausfall
+  await host.do(() => TS.alarm.start(0, 'leck'));
+  await Promise.all([cem, ben2].map((p) => p.until('sieht das Leck, das Wasser steigt', () => TS.g.em.leaks.length > 0 && TS.alarm.wet(0) > 0.01)));
+  const fix = async (what) => {
+    for (let k = 0; k < 90 && TS.g.em[what].length; k++) {
+      const l = TS.g.em[what][0], s = TS.alarm.spot(l), { P, set } = TS.game.dbg, d = [s[0] + Math.sin(s[3]) * 1.7 - P.x, s[2] + Math.cos(s[3]) * 1.7 - P.z], r = Math.hypot(...d);
+      if (r > 1.5) set({ pos: [P.x + d[0] * Math.min(1, 5 / r), P.y, P.z + d[1] * Math.min(1, 5 / r)] }); else TS.game.ask(what === 'leaks' ? 'mend' : 'fuse', { n: l.n });
+      await new Promise((q) => { setTimeout(q, 280); });
+    }
+  };
+  await Promise.all([cem.do(fix, 'leaks'), ben2.do(fix, 'leaks')]);
+  await Promise.all([host, cem, ben2].map((p) => p.until('Leck ist dicht', () => TS.g.em.leaks.length === 0)));
+  await host.do(() => TS.alarm.start(0, 'strom'));
+  await cem.until('Stromausfall: die Station ist dunkel', () => TS.g.em.fuses.length === 3 && TS.station.bases[0].on === false);
+  await cem.do(fix, 'fuses');
+  await Promise.all([host, cem, ben2].map((p) => p.until('Strom ist wieder da', () => TS.g.em.fuses.length === 0 && TS.station.bases[0].on)));
+  t.check(await cem.do(() => TS.profile.n.sicherung === 3 && !localStorage.getItem('tiefsee-station.v1')), 'Zähler für Erfolge laufen mit, gespeichert wird die Partie nicht');
+  await Promise.all([host, cem, ben2].map((p) => p.close()));
+}
+
 const RUNS = {
   ws: (t, b) => full(t, b, ['ws', 'ws', 'ws']),
   http: (t, b) => full(t, b, ['http', 'http', 'http']),
   gemischt: (t, b) => full(t, b, ['http', 'ws', 'http', 'ws']),
   voll: crowd,
   eigen: own,
+  boot: boat,
 };
 
 const worker = await startWorker();

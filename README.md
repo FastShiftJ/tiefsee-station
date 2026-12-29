@@ -2,6 +2,15 @@
 
 3D-Browserspiel von Fast-Shift_J Studios: unter Wasser überleben, forschen und eine Station aus Modulen bauen. Allein oder mit bis zu vier Tauchern.
 
+## Was es zu tun gibt
+
+- **Vier Zonen:** Riff, Tangwald, Graben und darunter die Kristallgrotten mit eigenen Tieren und dem Wrack der „Meridian“.
+- **U-Boot „Orka“:** entsteht am Bootsdock, hat vier Plätze und lässt sich mit Rumpf, Antrieb, Akku, Greifarm und Sonar ausbauen.
+- **Notfälle:** Lecks und Stromausfälle in Stationen ab vier Modulen. Zu mehreren repariert ihr schneller. Abschaltbar unter „Menü“.
+- **Erfolge und Tagesaufgabe:** gehören zur Person, liegen im Browser und schalten Bootsfarben frei.
+
+Gespielt wird mit Tastatur und Maus, per Touch oder mit einem Gamepad. Die Belegung steht im Spiel unter „Menü“.
+
 ## Starten
 
 ```bash
@@ -34,7 +43,8 @@ Titelbild → „Mit Freunden“ → „Raum erstellen“ → Link teilen. Der L
 - **Gemeinsam:** Station, Lager, Rohstoffe der Welt, Lexikon, Ziele, Uhrzeit, Tiere. **Persönlich:** Sauerstoff, Energie, Nahrung, Gesundheit, Tasche, Ausrüstung.
 - Ausgeruht wird gemeinsam: Die Zeit springt erst, wenn alle ruhen.
 - Wer geht, wird vom Autopiloten ersetzt, der Rohstoffe ins Lager bringt. Unter demselben Namen bekommt man seinen Taucher zurück.
-- Geht der Gastgeber, endet die Partie für alle. Gemeinsame Partien werden nicht gespeichert.
+- Geht der Gastgeber, endet die Partie für alle. Gemeinsame Partien werden nicht gespeichert, nur die eigenen Erfolge zählen weiter.
+- Im U-Boot steuert, wer auf Platz 1 sitzt. Die Lage des Boots gibt dieses Gerät vor, Hülle, Akku und Einbauten rechnet der Gastgeber.
 
 ### Dateien
 
@@ -50,6 +60,10 @@ Titelbild → „Mit Freunden“ → „Raum erstellen“ → Link teilen. Der L
 | `js/net/puppet.js` | Netzuhr und Überblendung |
 | `js/net/codec.js` | Nachrichtenformat und `PROTOCOL` |
 | `js/sim.js` | Spielregeln ohne Anzeige, von allen Rollen genutzt |
+| `js/sub.js` | U-Boot: Modell, Plätze, Fahrwerte |
+| `js/alarm.js` | Notfälle: Lecks, Wasserstand, Sicherungen |
+| `js/cave.js` | Kristallgrotten: Hallen, Gänge, Pflanzen, Rohstoffe |
+| `js/profile.js` | Erfolge und Tagesaufgabe |
 | `js/bot.js` | Autopilot |
 | `js/divers.js` | Figuren der anderen Taucher |
 
@@ -69,4 +83,4 @@ npx playwright install chromium
 npm test
 ```
 
-Startet `wrangler dev --local` und spielt mit echten Browsern: nur WebSocket, nur HTTP, gemischt, vier Taucher plus abgewiesener fünfter, eigener Spielstand.
+Startet `wrangler dev --local` und spielt mit echten Browsern: nur WebSocket, nur HTTP, gemischt, vier Taucher plus abgewiesener fünfter, eigener Spielstand, gemeinsame Bootsfahrt mit Leck und Stromausfall. Ein einzelner Ablauf: `node tests/multiplayer.mjs boot`.

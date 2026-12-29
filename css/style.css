@@ -119,4 +119,4 @@ input::placeholder { color: #7d9ba0; }
 #tDay { margin: 14px 0 0; font-size: 16px; color: #cfe2df; } #tDay:empty, .crew #tDay, .loading #tDay { display: none; }
 .keys b { max-width: 62%; }
 @media (max-width: 760px), (max-height: 480px) { #boat { left: 12px; top: 84px; width: 180px; gap: 4px; } #boat .m { grid-template-columns: 58px 1fr 38px; font-size: 12.5px; gap: 6px; } .riding #goal { top: 130px; } #tDay { font-size: 14px; } }
-@media (max-width: 760px) and (orientation: portrait) { #compass { display: block; top: 142px; left: 50%; right: auto; width: min(360px, calc(100vw - 32px)); } #warn { top: 200px; width: max-content; max-width: calc(100vw - 32px); font-size: 16px; } }
+@media (max-width: 760px) and (orientation: portrait) { #compass { display: block; top: 142px; left: 50%; right: auto; width: min(360px, calc(100vw - 32px)); } #warn { top: 200px; width: max-content; max-width: calc(100vw - 32px); font-size: 16px; }  .riding #goal { display: none; } }
