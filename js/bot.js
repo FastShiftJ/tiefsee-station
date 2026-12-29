@@ -4,7 +4,7 @@
 {
   const { clamp, damp, V } = TS, W = TS.world, S = TS.station, B = TS.bot = {}, _d = V();
   const RAW = ['erz', 'quarz', 'kalk', 'faser', 'kupfer', 'harz'], SPEED = 3.1;
-  B.start = p => { p.bot = { goal: 'home', wait: 3, node: null, t: 0, skip: new Set(), vel: V() }; p.lamp = p.fast = p.scan = p.motor = p.rest = false; };
+  B.start = p => { if (p.s.ride) { const m = TS.sim.homeMod(p.s); p.s.ride = 0; Object.assign(p.s, { inside: true, base: m.b, home: m.b }); p.P.set(...TS.sim.placeIn(m, p.id)); TS.sub.sync(); } p.bot = { goal: 'home', wait: 3, node: null, t: 0, skip: new Set(), vel: V() }; p.lamp = p.fast = p.scan = p.motor = p.rest = false; };
   const pushOut = (P, o) => { const dx = P.x - o.x, dy = P.y - o.y, dz = P.z - o.z, r = o.r + .5, d = Math.hypot(dx, dy, dz) || .01; if (d < r) { const k = r / d; P.set(o.x + dx * k, o.y + dy * k, o.z + dz * k); } };
   // Schwimmt auf einen Punkt zu, hält Abstand vom Grund und weicht Felsen und Modulen aus
   const swim = (p, x, y, z, dt) => {

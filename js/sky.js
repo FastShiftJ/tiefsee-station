@@ -113,7 +113,7 @@
   A.flushGlow = () => { const g = A.gl, a = A.glow.geometry; a.setDrawRange(0, g.n); a.attributes.position.needsUpdate = a.attributes.col.needsUpdate = a.attributes.sz.needsUpdate = true; g.n = 0; };
 
   const REEF = [[.014, .235, .36], [.09, .56, .66], [.006, .12, .20]].map(c => c), KELP = [[.045, .27, .20], [.26, .60, .36], [.010, .085, .075]], DEEP = [[.008, .060, .105], [.03, .17, .25], [.0012, .009, .02]];
-  const w = [0, 0, 0], sm = { z: [1, 0, 0] };
+  const w = [0, 0, 0], sm = { z: [1, 0, 0], c: 0 }, CAVE = [[.030, .014, .062], [.030, .017, .060], [.012, .006, .030]], out = [1, 0, 0, 0];
   // Der helle Teil des Tages dauert länger als die Nacht
   const ang = A.ang = t => { const p = (t / DAY) % 1; return p < .66 ? p / .66 * Math.PI : Math.PI + (p - .66) / .34 * Math.PI; };
   A.sunInfo = t => { const h = ang(t), e = Math.sin(h); return { e, day: smooth(-.12, .35, e) }; };
@@ -131,18 +131,19 @@
     const at = [Math.exp(-.03 * dep), Math.exp(-.012 * dep), Math.exp(-.0085 * dep)], ex = Math.exp(-dep * dep / 5200), mul = lerp(.05, 1, day);
     const mix = k => [0, 1, 2].map(i => (REEF[k][i] * sm.z[0] + KELP[k][i] * sm.z[1] + DEEP[k][i] * sm.z[2]) * at[i] * ex * mul);
     const a = mix(0), b = mix(1), c = mix(2); a[2] += .0125 * (1 - ex) + night * .004; a[1] += .0055 * (1 - ex) + night * .0018; b[1] += .006 * (1 - ex); b[2] += .014 * (1 - ex);
+    const cv = sm.c = damp(sm.c, TS.world.cave.inside(cam), 1.6, dt); if (cv > .002) [a, b, c].forEach((q, i) => { for (let k = 0; k < 3; k++) q[k] = lerp(q[k], CAVE[i][k], cv); }); U.uWarm.value.set(.030 * cv, .018 * cv, .050 * cv);
     U.uFogCol.value.setRGB(...a); U.uFogTop.value.setRGB(...b); U.uFogLow.value.setRGB(...c);
     const g = ex * mul * (1 - sm.z[1] * .25); U.uFogSun.value.setRGB(.55 * at[0] * g, .85 * at[1] * g, .78 * at[2] * g);
     const air = cam.y > .02 && !inside; U.uAir.value = air ? 1 : 0;
-    U.uFogD.value = air ? .0022 : (.0150 * sm.z[0] + .023 * sm.z[1] + .021 * sm.z[2]) * lerp(1.18, 1, day);
+    U.uFogD.value = air ? .0022 : (.0150 * sm.z[0] + .023 * sm.z[1] + .021 * sm.z[2]) * lerp(lerp(1.18, 1, day), .92, cv);
     U.uSkyA.value.setRGB(lerp(.012, .62, day) + low * .35, lerp(.02, .80, day) - low * .12, lerp(.045, .95, day) - low * .4); U.uSkyB.value.setRGB(lerp(.003, .10, day), lerp(.006, .33, day), lerp(.02, .75, day));
-    U.uExpo.value = damp(U.uExpo.value, inside ? 1.05 : 1 + sm.z[2] * smooth(40, 100, dep) * .5 + night * .45, 2, dt);
+    U.uExpo.value = damp(U.uExpo.value, inside ? 1.05 : 1 + sm.z[2] * smooth(40, 100, dep) * .5 + night * .45 * (1 - cv), 2, dt);
     A.surf.visible = dep < 95; A.shafts.visible = dep < 62 && !air; A.shafts.material.uniforms.uStr.value = (day * .95 + .16) * smooth(62, 25, dep) * (inside ? .55 : 1);
-    A.snow.visible = !inside && !air; A.snow.material.uniforms.uGlowP.value = Math.max(night * smooth(80, 10, dep) * .9, smooth(50, 90, dep) * .55);
+    A.snow.visible = !inside && !air; A.snow.material.uniforms.uGlowP.value = Math.max(night * smooth(80, 10, dep) * .9, smooth(50, 90, dep) * .55); A.cave = cv;
     A.snow.material.uniforms.uPx.value = A.bub.material.uniforms.uPx.value = A.glow.material.uniforms.uPx.value = px;
     // Blasen steigen und taumeln
     const B = A.B; for (let i = 0; i < B.n; i++) { if (B.s[i] <= 0) continue; const j = i * 3; B.w[i] += dt * 5; B.p[j] += Math.sin(B.w[i]) * .25 * dt; B.p[j + 2] += Math.cos(B.w[i] * .8) * .25 * dt; B.p[j + 1] += B.v[i] * dt * 1.7; B.s[i] *= 1 + dt * .05; if (B.p[j + 1] > -.05) B.s[i] = 0; }
     A.bub.geometry.attributes.position.needsUpdate = A.bub.geometry.attributes.sz.needsUpdate = true;
-    A.zone = sm.z;
+    for (let i = 0; i < 3; i++) out[i] = sm.z[i] * (1 - cv); out[3] = cv; A.zone = out;
   };
 }

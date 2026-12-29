@@ -220,18 +220,20 @@
     const nm = TS.mat({ SWAY: 1 }, { gloss: .5, side: THREE.DoubleSide }); Object.assign(nm.uniforms, { uFade: { value: 60 } });
     for (const k in NODE) { const m = W.nodeMesh[k] = new THREE.InstancedMesh(NODE[k]().build(), nm, 90); m.frustumCulled = false; m.count = 0; scene.add(m); }
   };
-  let lx = 1e9, lz = 0;
+  let lx = 1e9, lz = 0, deep = false;
   W.dirty = () => { lx = 1e9; };
   W.stream = (cam, taken, q = 1) => {
-    if (Math.hypot(cam.x - lx, cam.z - lz) < 4) return; lx = cam.x; lz = cam.z;
+    // In der Grotte zählt nur deren Bewuchs, darüber nur der des Grabens. Am Schacht sieht man beides
+    const cv = W.cave, u = cv.inside(cam) > .4, both = Math.hypot(cam.x - cv.x, cam.z - cv.z) < 34 && cam.y < -150; if (u !== deep) { deep = u; lx = 1e9; }
+    if (Math.hypot(cam.x - lx, cam.z - lz) < 4) return; lx = cam.x; lz = cam.z; const skip = o => !both && !!o.cv !== u;
     for (const k in T) {
       const t = T[k], m = t.mesh, r2 = (t.r * q + 4) ** 2, a = m.instanceMatrix.array, c = m.instanceColor.array; let n = 0;
       m.material.uniforms.uFade.value = t.r * q;
-      for (const o of t.list) { const dx = o.x - lx, dz = o.z - lz; if (dx * dx + dz * dz > r2 || o.hide) continue; if (n >= t.max) break; a.set(o.m.elements, n * 16); c[n * 3] = o.c[0]; c[n * 3 + 1] = o.c[1]; c[n * 3 + 2] = o.c[2]; n++; }
+      for (const o of t.list) { const dx = o.x - lx, dz = o.z - lz; if (dx * dx + dz * dz > r2 || o.hide || skip(o)) continue; if (n >= t.max) break; a.set(o.m.elements, n * 16); c[n * 3] = o.c[0]; c[n * 3 + 1] = o.c[1]; c[n * 3 + 2] = o.c[2]; n++; }
       m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
     }
     for (const k in NODE) W.nodeMesh[k].count = 0;
-    for (const o of W.nodes) { const dx = o.x - lx, dz = o.z - lz; if (dx * dx + dz * dz > 4100 || taken[o.id]) continue; const m = W.nodeMesh[o.k]; if (m.count >= 90) continue; m.instanceMatrix.array.set(o.m.elements, m.count++ * 16); }
+    for (const o of W.nodes) { const dx = o.x - lx, dz = o.z - lz; if (dx * dx + dz * dz > 4100 || taken[o.id] !== undefined || o.gone || skip(o)) continue; const m = W.nodeMesh[o.k]; if (m.count >= 90) continue; m.instanceMatrix.array.set(o.m.elements, m.count++ * 16); }
     for (const k in NODE) { const m = W.nodeMesh[k]; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
   };
 

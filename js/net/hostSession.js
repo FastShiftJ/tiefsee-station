@@ -34,7 +34,7 @@ class Peer {
     p.bot = null;
     p.say = (type, ...data) => {
       if (LOCAL.includes(type)) return;
-      if (type === 'rescue' || type === 'force') this._jump();
+      if (type === 'rescue' || type === 'force' || type === 'ride') this._jump();
       this.says.push([type, ...data]);
       session.hurry();
     };
@@ -52,7 +52,9 @@ class Peer {
     if (!Number.isFinite(t) || seq !== p.seq) return;
     this.clock.receive(t);
     const s = unpackDiver(state);
-    if (s) {
+    // Mitfahrende sitzen dort, wo das Boot ist; ihre gemeldete Lage zählt nicht
+    if (s && (s.ride > 1 || (s.ride && TS.g.sub?.dock >= 0))) this.last = null;
+    else if (s && s.ride === p.s.ride) {
       const [x, y, z] = s.v, l = this.last;
       if (l && Math.hypot(x - l.x, y - l.y, z - l.z) > 9 + (t - l.t) * 14) { this.pull(); return; }
       this.last = { x, y, z, t };
@@ -61,7 +63,7 @@ class Peer {
       if (s.lamp !== p.lamp) { p.lamp = s.lamp && p.s.en > 0; p.blink = true; }
     }
     if (Array.isArray(acts)) for (const [type, data] of acts.slice(0, 40)) this._act(type, data);
-    if (s && s.inside === p.s.inside) this.track.push(t, s);
+    if (s && s.inside === p.s.inside && s.ride === p.s.ride) this.track.push(t, s);
   }
 
   _act(type, data) {
@@ -81,12 +83,12 @@ class Peer {
     const m = SIM.homeMod(s), l = this.track.list.at(-1);
     const pos = s.inside ? SIM.placeIn(S.mods.find((q) => q.b === s.base) || m, p.id) : l ? l.v.slice(0, 3) : SIM.exitSpot(m, p.yaw);
     p.P.set(...pos);
-    p.say('force', { inside: s.inside, base: s.base, pos, seq: p.seq });
+    p.say('force', { inside: s.inside, base: s.base, ride: s.ride, pos, seq: p.seq });
   }
 
   drive(dt) {
     const s = this.track.at(this.clock.advance(dt));
-    if (s && s.inside === this.p.s.inside) pose(this.p, s);
+    if (s && s.inside === this.p.s.inside && s.ride === this.p.s.ride) pose(this.p, s);
   }
 }
 
@@ -162,8 +164,8 @@ export class HostSession {
     peer.me = peer.own = '';
     return {
       you: p.id, seq: p.seq, t: this.time,
-      world: { t: g.t, day: g.day, clock: g.clock, goal: g.goal, end: g.end, store: g.store, lex: g.lex, taken: g.taken, air: g.air, stat: g.stat, seen: g.seen },
-      bases: S.bases.map((b) => b && { x: b.x, y: b.y, z: b.z, e: r1(b.e || 0) }),
+      world: { t: g.t, day: g.day, clock: g.clock, goal: g.goal, end: g.end, store: g.store, lex: g.lex, taken: g.taken, air: g.air, stat: g.stat, seen: g.seen, sub: g.sub, em: g.em },
+      bases: S.bases.map((b) => b && { x: b.x, y: b.y, z: b.z, e: r1(b.e || 0), wet: r2(b.wet || 0) }),
       mods: S.mods.map((m) => ({ t: m.t, b: m.b, i: m.i, j: m.j, g: r2(m.d.g || 0) })),
       roster: packRoster(),
       divers: SIM.players.map((q) => [q.id, ...packDiver(q)]),
@@ -208,6 +210,8 @@ export class HostSession {
       this.slowT = SLOW;
       world.c = [r2(g.t), g.day, r2(g.clock)];
       world.e = S.bases.map((b) => r1(b?.e || 0));
+      world.w = S.bases.map((b) => r2(b?.wet || 0));
+      if (g.sub) world.b = [r1(g.sub.hp), r1(g.sub.en)];
       world.g = S.mods.filter((m) => m.t === 'gewaechs').map((m) => [...SIM.key(m), r2(m.d.g || 0)]);
     }
     if (this._changed('store', g.store)) world.s = g.store;

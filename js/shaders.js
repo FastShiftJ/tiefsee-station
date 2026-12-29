@@ -10,11 +10,11 @@
     uFogD: { value: .02 }, uAir: { value: 0 }, uDay: { value: 1 }, uExpo: { value: 1 },
     uLamp: { value: 0 }, uLampPos: { value: V() }, uLampDir: { value: V(0, 0, -1) }, uLampRange: { value: 1 },
     uPL: { value: [v4(), v4(), v4(), v4()] }, uPC: { value: [V(), V(), V(), V()] },
-    uCaus: { value: null }, uNoise: { value: null }, uFade: { value: 90 }, uSkyA: { value: new THREE.Color() }, uSkyB: { value: new THREE.Color() }
+    uCaus: { value: null }, uNoise: { value: null }, uFade: { value: 90 }, uSkyA: { value: new THREE.Color() }, uSkyB: { value: new THREE.Color() }, uAlarm: { value: 0 }, uWarm: { value: V() }
   };
 
   const COMMON = `
-  uniform float uTime,uFogD,uAir,uDay,uLamp,uLampRange,uExpo;
+  uniform float uTime,uFogD,uAir,uDay,uLamp,uLampRange,uExpo,uAlarm; uniform vec3 uWarm;
   uniform vec3 uSunDir,uSunCol,uAmb,uFogCol,uFogTop,uFogLow,uFogSun,uLampPos,uLampDir,uSkyA,uSkyB;
   uniform vec4 uPL[4]; uniform vec3 uPC[4];
   uniform sampler2D uCaus,uNoise;
@@ -53,8 +53,14 @@
   #ifdef FISH
   attribute vec4 iF;
   #endif
+  #ifdef CAVE
+  attribute vec3 bake; varying vec3 vB;
+  #endif
   void main(){
     vec3 p=position,n=normal; vA=aux; vC=color; vL=position;
+    #ifdef CAVE
+      vB=bake;
+    #endif
     #ifdef FISH
       float ph=iF.x,am=iF.y; vA.x*=iF.z;
       #if FISH==0
@@ -72,6 +78,8 @@
       #elif FISH==5
         float kk=.1+.9*pow(clamp(.5-p.z,0.,1.),1.4);
         p.y+=sin(ph+p.z*4.2)*am*kk; float ff=max(abs(p.x)-.075,0.); p.y+=sin(ph*1.7+p.z*9.)*ff*.9;
+      #elif FISH==6
+        float lg=max(abs(p.x)-.17,0.); p.y+=max(sin(ph*2.+p.z*24.+step(0.,p.x)*3.1),0.)*lg*am*1.5;
       #endif
       vC=mix(vC,vC*vec3(1.35,.7,.5),iF.w);
     #endif
@@ -99,6 +107,9 @@
   const FRAG = COMMON + `
   varying vec3 vP,vN,vC; varying vec2 vA; varying vec3 vL;
   uniform float uPower,uAlpha; uniform vec3 uTint;
+  #ifdef CAVE
+  varying vec3 vB;
+  #endif
   float caustic(vec3 P){
     vec2 q=P.xz-uSunDir.xz/uSunDir.y*P.y;
     float a=texture2D(uCaus,q*.105+vec2(uTime*.021,uTime*.013)).r, b=texture2D(uCaus,q*.083-vec2(uTime*.017,-uTime*.019)+.37).r;
@@ -126,7 +137,11 @@
       alb*=1.+rip*.05*sandy;
       float ve=pow(smoothstep(.05,.0,abs(n1.r-.5)),1.6)*(.25+.75*smoothstep(.35,.75,n2.r))*smoothstep(.3,.6,n2.g);
       emi=0.; vec3 glowC=vec3(0.);
+      #ifdef CAVE
+        glowC=(vB*.55+vec3(.10,.03,.16))*ve*vA.x*1.6*(.6+.4*sin(uTime*.6+vP.x*.2+vP.y*.17));
+      #else
       if(vA.x>.01) glowC=vec3(.02,.5,.6)*ve*vA.x*(.55+.45*sin(uTime*.5+vP.x*.12+vP.z*.09));
+      #endif
     #endif
     vec3 at=absorb(dep), col;
     float nl=dot(N,uSunDir);
@@ -146,8 +161,12 @@
     vec3 sun=uSunCol*at*dif*(.72+cs*3.4);
     vec3 am=uAmb*at*(.62+.38*N.y)+vec3(.0025,.0070,.0110);
     if(uAir>.5&&vP.y>0.){ sun=uSunCol*dif; am=uAmb*(.6+.4*N.y); }
+    am+=uWarm*(.65+.35*N.y);
+    #ifdef CAVE
+      am+=vB*(.86+.14*sin(uTime*.7+vP.x*.1))+vec3(.030,.018,.050)*(.7+.3*N.y);
+    #endif
     #ifdef HULL
-      if(ins>.5){ sun*=.10; am=am*.3+vec3(.62,.60,.55)*(.55+.25*N.y+.2*abs(N.x))*uPower*.62+vec3(.012,.016,.02); }
+      if(ins>.5){ sun*=.10; am=am*.3+vec3(.62,.60,.55)*(.55+.25*N.y+.2*abs(N.x))*uPower*.62+vec3(.012,.016,.02)+vec3(.62,.05,.02)*uAlarm*(.35+.35*sin(uTime*5.5))*(.6+.4*N.y); }
     #endif
     col=alb*(sun+am);
     vec3 H; float sp=0.;

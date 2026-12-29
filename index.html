@@ -16,6 +16,7 @@
 
 <div id="hud" hidden>
   <div id="vitals"></div>
+  <div id="boat" hidden><div class="m hull"><span>Hülle</span><i><u></u></i><b></b></div><div class="m akku"><span>Fahrakku</span><i><u></u></i><b></b></div></div>
   <div id="goal"><b id="goalT"></b><span id="goalH"></span></div>
   <canvas id="compass"></canvas>
   <div id="depth"><div><strong id="dNum">0</strong><small>m</small></div><span id="dMax"></span><span id="dZone"></span></div>
@@ -43,6 +44,7 @@
     <nav id="start" hidden><button id="sGo" class="pri"></button><button id="sNew"></button><button id="sCrew">Mit Freunden</button><button id="sHelp">Steuerung</button><button id="sSet">Einstellungen</button></nav>
   </div>
   <section id="lobby" aria-live="polite" hidden></section>
+  <p id="tDay"></p>
   <claude-share id="tShare"></claude-share>
 </main>
 
@@ -57,10 +59,14 @@
 <script src="js/core.js"></script>
 <script src="js/shaders.js"></script>
 <script src="js/world.js"></script>
+<script src="js/cave.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/fauna.js"></script>
 <script src="js/station.js"></script>
 <script src="js/data.js"></script>
+<script src="js/sub.js"></script>
+<script src="js/alarm.js"></script>
+<script src="js/profile.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/bot.js"></script>
 <script src="js/divers.js"></script>

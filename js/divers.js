@@ -5,7 +5,7 @@
   const D = TS.divers = { list: [] }; let scene, box; const show = new Map();
   D.COLORS = [['#FF7A1A', 'Orange'], ['#22C7C0', 'Türkis'], ['#FFD23F', 'Gelb'], ['#FF5D73', 'Koralle'], ['#9BE04A', 'Limette'], ['#A98BFF', 'Violett'], ['#4AA3FF', 'Blau'], ['#F2F2EA', 'Weiß']];
   const deep = h => { const c = C(parseInt(h.slice(1), 16)), m = Math.max(...c), k = .82; return c.map(v => Math.pow(v / m, 1.25) * m * k); }; // kräftiger, damit die Farbe im Wasser nicht ausbleicht
-  const SUIT = [[0x243038, 0x33434c], [0x2f4a34, 0x46683c], [0x56626a, 0x8b979c], [0x1c2238, 0x3a4a6e]];
+  const SUIT = [[0x243038, 0x33434c], [0x2f4a34, 0x46683c], [0x56626a, 0x8b979c], [0x1c2238, 0x3a4a6e], [0x4a3560, 0x9a88b8]];
 
   /* ---------- Körperteile, Gelenk jeweils im Ursprung, Blick nach -z ---------- */
   const parts = (color, suit) => {
@@ -35,24 +35,28 @@
     for (const o of show.values()) {
       const p = o.p, ins = p.s && p.s.inside, dist = p.P.distanceTo(cam.position); dress(o); o.g.visible = dist < 130 && dist > .75; // nicht in fremde Helme blicken
       o.tag.hidden = true; if (!o.g.visible) continue;
-      const sp = p.speed, B = ins && S.bases[p.s.base], ma = ins ? (B && B.on ? S.mOn : S.mOff) : mat; if (o.ma !== ma) { o.ma = ma; for (const n in o.m) o.m[n].material = ma; }
-      o.g.position.copy(p.P); o.yaw += angDiff(o.yaw, p.yaw) * (1 - Math.exp(-14 * dt)); o.g.rotation.y = o.yaw; o.m.head.rotation.x = clamp(p.pitch, -1.1, 1.1);
+      const sp = p.speed, B = ins && S.bases[p.s.base], ride = p.s && p.s.ride, ma = ride ? TS.sub.mat : ins ? (B && B.on ? S.mOn : S.mOff) : mat; if (o.ma !== ma) { o.ma = ma; for (const n in o.m) o.m[n].material = ma; }
+      o.g.position.copy(p.P); const by = ride ? TS.sub.yaw : p.yaw; o.m.head.rotation.y = ride ? clamp(angDiff(by, p.yaw), -1.2, 1.2) : 0; o.yaw += angDiff(o.yaw, by) * (1 - Math.exp(-14 * dt)); o.g.rotation.y = o.yaw; o.m.head.rotation.x = clamp(p.pitch, -1.1, 1.1);
       // Schwimmend liegt der Körper hinter dem Kopf, in Ruhe und in der Station steht er aufrecht
-      o.tilt = damp(o.tilt, ins ? 0 : lerp(.24, 1, clamp(sp / 2.4)), 3, dt); o.body.rotation.x = o.tilt * (-PI / 2 + clamp(p.pitch, -1.2, 1.2) * .9) + (ins ? 0 : Math.sin(clk * .9 + o.ph) * .05); o.body.rotation.z = ins ? 0 : Math.sin(clk * .7 + o.ph) * .05;
+      o.tilt = damp(o.tilt, ins || ride ? 0 : lerp(.24, 1, clamp(sp / 2.4)), 3, dt); o.body.rotation.x = o.tilt * (-PI / 2 + clamp(p.pitch, -1.2, 1.2) * .9) + (ins ? 0 : Math.sin(clk * .9 + o.ph) * .05); o.body.rotation.z = ins ? 0 : Math.sin(clk * .7 + o.ph) * .05;
       o.ph += dt * (ins ? sp * 3.2 : 1.6 + Math.min(sp, 6) * 1.7); const w = ins ? Math.min(sp * .25, .6) : lerp(.14, .42, clamp(sp / 3)), a = Math.sin(o.ph) * w, m = o.m;
       m.legL.rotation.x = a - (ins ? 0 : .05); m.legR.rotation.x = -a - (ins ? 0 : .05); m.finL.visible = m.finR.visible = !ins; m.finL.rotation.x = .25 + Math.sin(o.ph - 1.1) * w * 1.3; m.finR.rotation.x = .25 - Math.sin(o.ph - 1.1) * w * 1.3;
       o.ar = damp(o.ar || 0, p.scan ? 1 : 0, 8, dt); o.mo = damp(o.mo || 0, p.motor ? 1 : 0, 6, dt); const rest = ins ? a * -.8 : -.25 + Math.sin(clk * .8 + o.ph * .2) * .12, point = PI / 2 + p.pitch - o.body.rotation.x;
       m.armR.rotation.x = lerp(rest, point, Math.max(o.ar, o.mo)); m.armL.rotation.x = lerp(ins ? a * .8 : rest, point, o.mo); m.armR.rotation.z = lerp(.16 + (ins ? 0 : .12), 0, Math.max(o.ar, o.mo)); m.armL.rotation.z = -lerp(.16 + (ins ? 0 : .12), 0, o.mo); m.tool.visible = !ins && !p.bot;
+      if (ride) { m.legL.rotation.x = 1.15; m.legR.rotation.x = 1.05; m.finL.visible = m.finR.visible = m.tool.visible = false; m.armL.rotation.x = m.armR.rotation.x = ride === 1 ? .95 : .5; tag(o, p, dist, cam); continue; }
       f.set(-Math.sin(o.yaw) * Math.cos(p.pitch), Math.sin(p.pitch), -Math.cos(o.yaw) * Math.cos(p.pitch));
       if (p.lamp && !ins) A.addGlow(p.P.x + f.x * .3, p.P.y + .13 + f.y * .3, p.P.z + f.z * .3, [1, .93, .75], 1.5, .9); if (p.scan && !ins) A.addGlow(p.P.x + f.x * .75, p.P.y - .3 + f.y * .7, p.P.z + f.z * .75, [.3, 1, .9], .7, .8);
       if (!ins && dist < 60 && p.P.y < -.4 && (o.br -= dt) < 0) { o.br = 3.6 + Math.random(); for (let i = 0; i < 8; i++) A.bubble(p.P.x + f.x * .25 + (Math.random() - .5) * .2, p.P.y - .06, p.P.z + f.z * .25 + (Math.random() - .5) * .2, .012 + Math.random() * .024); }
       if (p.motor && dist < 50 && Math.random() < dt * 14) A.bubble(p.P.x, p.P.y - .3, p.P.z, .015, .7);
-      // Namensschild
-      v.copy(p.P); v.y += .42; v.project(cam); if (v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && dist < 70 && !TS.ui.open) { o.tag.hidden = false; o.tag.style.transform = `translate(-50%,-100%) translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v.y) / 2 * innerHeight).toFixed(1)}px)`; o.tag.style.opacity = clamp(1.25 - dist / 70, .35, 1); }
+      tag(o, p, dist, cam);
     }
   };
+  // Namensschild
+  const tag = (o, p, dist, cam) => {
+      v.copy(p.P); v.y += .42; v.project(cam); if (v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && dist < 70 && !TS.ui.open) { o.tag.hidden = false; o.tag.style.transform = `translate(-50%,-100%) translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v.y) / 2 * innerHeight).toFixed(1)}px)`; o.tag.style.opacity = clamp(1.25 - dist / 70, .35, 1); }
+  };
   // Lampen der anderen beleuchten Boden und Tiere vor ihnen
-  D.lights = out => { for (const p of D.list) if (p.lamp && !(p.s && p.s.inside)) out.push([p.P.x + p.dir.x * 4.5, p.P.y + p.dir.y * 4.5, p.P.z + p.dir.z * 4.5, 13, 1.1, 1.02, .85]); };
+  D.lights = out => { for (const p of D.list) if (p.lamp && !(p.s && (p.s.inside || p.s.ride))) out.push([p.P.x + p.dir.x * 4.5, p.P.y + p.dir.y * 4.5, p.P.z + p.dir.z * 4.5, 13, 1.1, 1.02, .85]); };
 
   /* ---------- Titelbild: alle aus dem Raum schweben vor der Kamera ---------- */
   let crew = [], ghosts = []; const r = V(), u = V();

@@ -63,6 +63,8 @@ export class RemoteSession {
         g.day = day;
       }
       world.e?.forEach((e, i) => { if (S.bases[i]) S.bases[i].e = e; });
+      world.w?.forEach((w, i) => { if (S.bases[i]) S.bases[i].wet = w; });
+      if (world.b && g.sub) [g.sub.hp, g.sub.en] = world.b;
       for (const [b, i, j, k] of world.g || []) { const m = S.at(b, i, j); if (m) m.d.g = k; }
       if (world.s) { g.store = world.s; G.touch(); }
     }
@@ -101,9 +103,10 @@ export class RemoteSession {
   _diver(t, id, d) {
     const p = this.players.find((q) => q.id === id), s = unpackSafe(d);
     if (!p || p === SIM.me || !s) return;
-    if (s.inside !== p.last) { p.track.clear(); p.last = s.inside; }
+    const place = s.inside ? -1 : s.ride;
+    if (place !== p.last) { p.track.clear(); p.last = place; }
     p.track.push(t, s);
-    p.s.eq.suit = d[8] || 0;
+    p.s.eq.suit = d[9] || 0;
   }
 
   _animals(t, [singles, schools]) {
@@ -140,6 +143,7 @@ export class RemoteSession {
       if (!s) continue;
       p.s.inside = s.inside;
       p.s.base = s.base;
+      p.s.ride = s.ride;
       p.lamp = s.lamp;
       pose(p, s);
     }

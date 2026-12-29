@@ -135,6 +135,14 @@
       for (let k = 0; k < 4; k++) inG(g, k, 2.15, () => { g.box(1.7, .5, .72, { at: [0, .25, 0], c: 0x8a9496, s: 1 }); g.box(1.58, .06, .6, { at: [0, .5, 0], c: 0x3a2a1c, s: 1 }); g.box(1.5, .05, .12, { at: [0, 2.05, .0], c: 0xffd8c8, e: 1.5, s: 1 }); g.box(.04, 1.6, .04, { at: [-.72, 1.25, -.2], c: DARK, s: 1 }); g.box(.04, 1.6, .04, { at: [.72, 1.25, -.2], c: DARK, s: 1 }); });
       g.cyl(.3, .38, .9, 16, { at: [0, .45, 0], c: 0x4a8aa0, s: 1 }); g.ball(.3, 14, { at: [0, .95, 0], c: 0x9ae0f0, e: .35, s: 1 });
     },
+    dock(g, gl, mask) {
+      room(g, gl, mask, { stripe: 0xf2b81e }); inG(g, 0, 2.35, () => consoleDesk(g, 0xf2b81e)); inG(g, 2, 2.3, () => locker(g));
+      inG(g, 1, 2.3, () => { g.box(1.4, .8, .5, { at: [0, .4, 0], c: 0x6a767a, s: 1 }); g.box(1.46, .07, .58, { at: [0, .83, 0], c: DARK, s: 1 }); g.cyl(.03, .03, .5, 8, { at: [-.4, .9, .05], rot: [0, 0, 1.4], c: 0xc8cfca, s: 1 }); g.torus(.12, .035, 6, 14, { at: [.35, .9, .05], rot: [1.57, 0, 0], c: ORANGE, s: 1 }); });
+      inG(g, 3, 2.3, () => { for (let i = -1; i < 2; i++) { g.cyl(.18, .18, 1.1, 14, { at: [i * .45, .62, -.05], c: i ? 0xf2b81e : 0xe8ece6, s: 1 }); g.box(.1, .1, .05, { at: [i * .45, 1, .15], c: 0x8ae04a, e: 1.1, s: 1 }); } });
+      // Leiter durch die Dachluke, Haltearme und Kragen für das Boot
+      [-.24, .24].forEach(x => g.cyl(.03, .03, 3.3, 8, { at: [x, 1.65, 0], c: 0xd8dcd6, s: 1 })); for (let i = 0; i < 9; i++) g.cyl(.022, .022, .48, 6, { at: [0, .3 + i * .34, 0], rot: [0, 0, PI / 2], c: ORANGE, s: 1 }); g.torus(.55, .06, 6, 26, { at: [0, 3.02, 0], rot: [PI / 2, 0, 0], c: 0xf2b81e, e: .8, s: 1 });
+      g.cyl(.7, .95, .8, 22, { at: [0, 3.65, 0], c: DARK }); g.torus(.72, .07, 8, 28, { at: [0, 4.05, 0], rot: [PI / 2, 0, 0], c: WARM, e: 1.5 }); [[-1, -1.3], [1, -1.3], [-1, 1.3], [1, 1.3]].forEach(([s, z]) => { g.tube([[s * 1.5, 3.1, z], [s * 2.25, 3.9, z], [s * 1.95, 5.1, z]], .13, 9, 8, { c: 0xf2b81e }); g.ball(.2, 10, { at: [s * 1.95, 5.15, z], c: DARK }); g.ball(.07, 8, { at: [s * 2.2, 4.0, z], c: 0x8ae04a, e: 2 }); });
+    },
     kraft(g, gl, mask) {
       room(g, gl, mask, { stripe: 0xffc23a, inner: 0xa8b0ae });
       g.cyl(.95, 1.05, .4, 28, { at: [0, .2, 0], c: DARK, s: 1 }); g.cyl(.95, .95, .3, 28, { at: [0, 2.75, 0], c: DARK, s: 1 }); g.cyl(.4, .4, 2.3, 20, { at: [0, 1.5, 0], c: ORANGE, e: 1.25, s: 1 }); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; g.cyl(.05, .05, 2.3, 8, { at: [Math.cos(a) * .82, 1.5, Math.sin(a) * .82], c: 0x9aa4a6, s: 1 }); }
@@ -189,7 +197,7 @@
   S.add = (t, b, i, j, d = {}) => { const m = { t, b, i, j, d }; S.mods.push(m); return m; };
   S.remove = m => { drop(m); S.mods = S.mods.filter(q => q !== m); S.mods.forEach(q => { q.mask = -1; }); S.refresh(); };
   // Bliebe die Station zusammenhängend, wenn m fehlt?
-  S.canRemove = m => { if (m.t === 'kapsel') return 'Die Kapsel ist dein Zuhause und bleibt stehen.'; const rest = S.mods.filter(q => q !== m && q.b === m.b); if (!rest.length) return ''; if (!rest.some(q => q.t === 'kapsel' || q.t === 'schleuse')) return 'Ohne Schleuse käme niemand mehr hinein.'; const seen = new Set([rest[0]]), st = [rest[0]]; while (st.length) { const q = st.pop(); DIR.forEach(([a, c]) => { const r = rest.find(o => o.i === q.i + a && o.j === q.j + c); if (r && !seen.has(r)) { seen.add(r); st.push(r); } }); } return seen.size === rest.length ? '' : 'Dieses Modul verbindet andere. Baue zuerst die äußeren ab.'; };
+  S.canRemove = m => { if (m.t === 'dock' && TS.g.sub && TS.g.sub.dock === m.b && S.mods.filter(q => q.b === m.b && q.t === 'dock').length < 2) return 'Die „Orka“ liegt noch an diesem Dock.'; if (m.t === 'kapsel') return 'Die Kapsel ist dein Zuhause und bleibt stehen.'; const rest = S.mods.filter(q => q !== m && q.b === m.b); if (!rest.length) return ''; if (!rest.some(q => q.t === 'kapsel' || q.t === 'schleuse')) return 'Ohne Schleuse käme niemand mehr hinein.'; const seen = new Set([rest[0]]), st = [rest[0]]; while (st.length) { const q = st.pop(); DIR.forEach(([a, c]) => { const r = rest.find(o => o.i === q.i + a && o.j === q.j + c); if (r && !seen.has(r)) { seen.add(r); st.push(r); } }); } return seen.size === rest.length ? '' : 'Dieses Modul verbindet andere. Baue zuerst die äußeren ab.'; };
 
   /* ---------- Begehbarkeit ---------- */
   const inMod = (m, x, z, pad) => {
@@ -199,7 +207,7 @@
   };
   const block = (m, x, z, pad) => { // Möbel
     if (m.t === 'gang') return false; const [mx, , mz] = S.pos(m), dx = x - mx, dz = z - mz, r = Math.hypot(dx, dz);
-    const c = { labor: .8, kraft: 1.05, gewaechs: .4, kuppel: .5, schleuse: 1.1 }[m.t] || 0; if (r < c + pad) return true;
+    const c = { dock: .3, labor: .8, kraft: 1.05, gewaechs: .4, kuppel: .5, schleuse: 1.1 }[m.t] || 0; if (r < c + pad) return true;
     for (let q = 0; q < 4; q++) { const [px, , pz, ry] = diag(q, 2.3), ex = dx - px, ez = dz - pz, u = ex * Math.cos(ry) - ez * Math.sin(ry), v = ex * Math.sin(ry) + ez * Math.cos(ry); if (Math.abs(u) < .85 + pad * .3 && v < .38 + pad * .6 && v > -1.5) return true; }
     return false;
   };
@@ -221,13 +229,14 @@
   };
   // Bauplatz einer neuen Station am Grund
   S.spotNew = (x, z, fromY) => {
+    if (W.cave.inside({ x, y: fromY, z }) > .5) return { x, y: fromY, z, b: -1, i: 0, j: 0, neu: true, ok: false, why: 'In den Grotten hält kein Fundament.' };
     let h = -999; for (let i = 0; i < 9; i++) h = Math.max(h, W.height(x + Math.sin(i * .7) * 3.2 * (i ? 1 : 0), z + Math.cos(i * .7) * 3.2 * (i ? 1 : 0))); const o = { b: -1, i: 0, j: 0, x, y: h + 2.2, z, neu: true };
     if (Math.abs(o.y - fromY) > 14) return { ...o, ok: false, why: 'Zu weit vom Grund. Tauche tiefer.' }; if (S.solids.some(q => Math.hypot(q.x - x, q.z - z) < q.r + 3.5)) return { ...o, ok: false, why: 'Hier steht schon eine Station.' }; return S.check(o, 'schleuse');
   };
   // Prüft Gelände, Tiefe und Felsen für einen Bauplatz
   S.check = (best, t) => {
     const r = t === 'gang' ? 1.4 : 3; let mx = -999, mn = 999; for (let i = 0; i < 9; i++) { const q = i ? r : 0, h = W.height(best.x + Math.sin(i * .785) * q, best.z + Math.cos(i * .785) * q); mx = Math.max(mx, h); mn = Math.min(mn, h); }
-    best.ok = true;
+    best.ok = true; if (Math.hypot(best.x - W.cave.x, best.z - W.cave.z) < 15) { best.ok = false; best.why = 'Hier öffnet sich der Schacht.'; return best; } if (t === 'dock' && best.y > -9) { best.ok = false; best.why = 'Für das Boot ist es hier zu flach.'; return best; }
     if (mx > best.y + .1) { best.ok = false; best.why = 'Das Gelände ist hier zu hoch.'; } else if (best.y - mn > 24) { best.ok = false; best.why = 'Der Grund liegt zu tief für die Stützen.'; } else if (best.y > -3.6) { best.ok = false; best.why = 'Zu nah an der Oberfläche.'; }
     else if (W.solids.some(s => s.r > 1.5 && Math.hypot(s.x - best.x, s.z - best.z) < r + s.r * .7 && s.y + s.r > best.y - .3)) { best.ok = false; best.why = 'Ein Felsen ist im Weg.'; }
     return best;
@@ -241,12 +250,12 @@
   };
 
   /* ---------- Strom, Luft, Pflanzen ---------- */
-  const USE = S.USE = { kapsel: .4, gang: .2, schleuse: .8, labor: 2.5, gewaechs: 2.5, kuppel: .6, kraft: 0 };
+  const USE = S.USE = { kapsel: .4, gang: .2, schleuse: .8, labor: 2.5, gewaechs: 2.5, kuppel: .6, kraft: 0, dock: 1 };
   S.tick = (dt, day) => {
     S.bases.forEach((B, b) => {
       if (!B) return; let gen = 0, use = 0, cap = 0;
       for (const m of S.mods) if (m.b === b) { use += USE[m.t]; if (m.t === 'kapsel') { gen += 1 + 2.2 * day; cap += 60; } if (m.t === 'schleuse') cap += 25; if (m.t === 'kraft') { const p = S.pos(m), hot = Math.hypot(p[0] - W.landmarks.schlot.x, p[2] - W.landmarks.schlot.z) < 60; m.out = hot ? 16 : 8; gen += m.out; cap += 120; if (m.rot) m.rot.rotation.y += dt * (hot ? 4 : 2); } }
-      B.gen = gen; B.use = use; B.cap = cap; B.e = clamp((B.e === undefined ? cap * .5 : B.e) + (gen - use) * dt * .12, 0, cap); B.on = B.e > .5 || gen >= use;
+      B.gen = gen; B.use = use; B.cap = cap; B.e = clamp((B.e === undefined ? cap * .5 : B.e) + (gen - use) * dt * .12, 0, cap); const cut = TS.alarm.tick(dt, B, b); B.on = (B.e > .5 || gen >= use) && !cut;
       // Notstrom: ohne Kraftwerk hält eine Schleuse nur, bis die Batterie leer ist
       for (const m of S.mods) if (m.b === b) {
         const mt = B.on ? S.mOn : S.mOff; if (m.mesh.material !== mt) { m.o.children.forEach(q => { if (q.material !== S.mGlass) q.material = mt; }); }

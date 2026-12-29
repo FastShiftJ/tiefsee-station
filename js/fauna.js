@@ -1,7 +1,7 @@
 // fauna.js – Fischarten: Körperbau und Verhalten
 'use strict';
 {
-  const { clamp, lerp, smooth, damp, rng, noise, C, mixC, V, GB, angDiff } = TS, W = TS.world, A = TS.atmo;
+  const PI1 = Math.PI, { clamp, lerp, smooth, damp, rng, noise, C, mixC, V, GB, angDiff } = TS, W = TS.world, A = TS.atmo;
   const F = TS.fauna = { list: [], sp: {} };
   const R = Math.random, rr = (a, b) => a + R() * (b - a);
 
@@ -45,6 +45,17 @@
       for (let i = 0; i < 12; i++) { const z = .2 - i * .05, h = .035 * Math.sin((i + 1) / 13 * 3.14), y = .066 * clamp((z + .5) / .62) + .0; fin(g, [[z, y - .01], [z - .03, y + h], [z - .042, y - .01]], m); }
       [-1, 1].forEach(s => { fin(g, [[s * .002, 0, -.44], [s * .09, .004, -.53], [s * .11, .004, -.58], [s * .02, 0, -.5]], m); g.ball(.0095, 12, { at: [s * .051, .012, .435], c: 0x0a0c10 }); g.torus(.0095, .0016, 6, 16, { at: [s * .055, .012, .436], rot: [0, 1.45 * s, 0], c: gl, e: 1.6 }); for (let i = 0; i < 3; i++) g.tube([[s * .02, -.028, .46 - i * .012], [s * .034, -.06, .47 - i * .02], [s * .03, -.1 - i * .015, .43 - i * .02]], .0018, 8, 4, { c: l }); });
       return g;
+    },
+    // Bewohner der Kristallgrotten
+    spiegel() { const g = new GB(), a = K(0xf4e8ff), b = K(0x8fd0f0), p = K(0xf0a0d8); body(g, [[-.42, .02, .01], [-.26, .05, .022], [0, .15, .045], [.22, .15, .05], [.42, .07, .035], [.5, .015, .012]], 8, (t, v) => mixC(mixC(b, p, .5 + .5 * Math.sin(t * 9)), a, .5 + .5 * v)); fin(g, [[-.4, 0], [-.66, .2], [-.52, 0], [-.66, -.2]], p, .3); fin(g, [[.12, .13], [-.12, .3], [-.24, .1]], b, .2); fin(g, [[.05, -.13], [-.14, -.26], [-.24, -.09]], b, .2); sides(g, .045, -.02, .2, .13, .08, a); return g; },
+    olm() { const g = new GB(), a = K(0xf6c4c8), b = K(0xe08a98); body(g, [[-.5, .03, .003], [-.3, .05, .012], [0, .045, .036], [.25, .045, .042], [.36, .04, .038], [.44, .034, .042], [.5, .012, .022]], 9, (t, v) => mixC(b, a, .55 + .45 * v), () => .08, 30); [-1, 1].forEach(s => { for (let k = 0; k < 3; k++) { const z = .33 - k * .022; g.tube([[s * .035, .02, z], [s * .1, .06 + k * .02, z - .03], [s * .14, .05 + k * .03, z - .09]], .006, 5, 4, { c: 0xff4a6a, e: .55 }); for (let i = 0; i < 4; i++) fin(g, [[s * (.06 + i * .022), .045 + k * .015, z - .02 - i * .015], [s * (.075 + i * .024), .09 + k * .02, z - .05 - i * .018], [s * (.068 + i * .022), .045 + k * .015, z - .045 - i * .015]], 0xff5a78, .5); } g.tube([[s * .035, -.02, .24], [s * .09, -.05, .22], [s * .1, -.075, .26]], .009, 5, 5, { c: a }); g.tube([[s * .025, -.02, -.12], [s * .07, -.05, -.15], [s * .075, -.075, -.11]], .009, 5, 5, { c: a }); }); return g; },
+    krabbe() { const g = new GB(), a = K(0x6a5a80), b = K(0x9a88b8); g.add(new THREE.SphereGeometry(.24, 16, 10), { at: [0, .16, 0], sc: [1.15, .5, .85], c: (x, y, z) => mixC(a, b, noise(x * 16, z * 16) * .5 + .5) }); [-1, 1].forEach(s => { for (let i = 0; i < 4; i++) { const z = .13 - i * .095; g.tube([[s * .2, .15, z], [s * .4, .25, z * 1.5], [s * .54, .0, z * 1.9]], .017, 6, 5, { c: b }); } g.tube([[s * .16, .15, .16], [s * .28, .2, .32], [s * .16, .13, .42]], .028, 6, 6, { c: b }); g.ball(.06, 8, { at: [s * .13, .13, .45], sc: [.8, .7, 1.4], c: 0xd890c0 }); g.cyl(.008, .008, .09, 5, { at: [s * .06, .26, .19], c: a }); g.ball(.02, 6, { at: [s * .06, .31, .19], c: 0x101014 }); }); [[0, 0, .34, .06], [.1, -.06, .24, .045], [-.11, -.04, .28, .05], [.02, -.14, .2, .04], [-.05, .09, .19, .04]].forEach(([x, z, h, r], i) => { g.cyl(r * .8, r, h, 6, { at: [x, .24 + h / 2, z], rot: [z * 2, 0, -x * 3], c: 0xff9ad8, e: .5 }); g.add(new THREE.ConeGeometry(r * .8, r * 1.8, 6), { at: [x * (1 + h), .24 + h + r * .8, z * (1 + h)], rot: [z * 2, 0, -x * 3], c: 0xffd8f0, e: .8 }); }); return g; },
+    waechter() {
+      const g = new GB(), d = K(0x3a3448), m = K(0x6a5f7c), l = K(0xb8a890), gl = K(0xffb04a);
+      body(g, [[-.5, .02, .008], [-.38, .035, .018], [-.2, .08, .055], [.0, .125, .1], [.16, .15, .13], [.3, .145, .135], [.42, .1, .105, .01], [.48, .05, .06, .02]], 18, (t, v, a, p) => v < -.5 ? mixC(m, l, clamp(-v)) : t > .56 && Math.abs(Math.sin(t * 30 + Math.abs(a - 1.57) * 1.6)) < .16 ? d : mixC(d, m, clamp(.55 + .6 * noise(p[0] * 30, p[2] * 24 + p[1] * 18))), null, 30);
+      for (let i = 0; i < 5; i++) { const z = .08 + i * .075; [-1, 1].forEach(s => g.torus(.142 - Math.abs(i - 2.4) * .006, .006, 5, 14, { at: [0, 0, z], arc: 1.3, rot: [0, 0, s > 0 ? -.3 : PI1 - 1], c: l })); }
+      [-1, 1].forEach(s => { g.tube([[s * .07, -.045, .47], [s * .09, -.09, .4], [s * .1, -.1, .28]], .022, 6, 6, { c: l }); for (let i = 0; i < 3; i++) g.cyl(.0, .014, .06 - i * .012, 4, { at: [s * (.03 + i * .022), -.035, .485 - i * .02], rot: [3.14, 0, 0], c: 0xf4ecd8 }); for (let i = 0; i < 2; i++) g.cyl(.0, .013, .05, 4, { at: [s * (.04 + i * .02), -.075, .455 - i * .02], c: 0xf4ecd8 }); g.ball(.021, 10, { at: [s * .1, .045, .4], c: gl, e: 1.8 }); g.torus(.028, .008, 6, 14, { at: [s * .1, .045, .4], rot: [0, 1.2 * s, 0], c: d }); fin(g, [[s * .11, -.06, .2], [s * .32, -.12, .02], [s * .27, -.12, -.06], [s * .1, -.05, .05]], m); for (let i = 0; i < 7; i++) g.ball(.007, 5, { at: [s * (.128 - i * .016), .0, .12 - i * .07], c: gl, e: 1.6 }); });
+      fin(g, [[-.42, 0], [-.68, .24], [-.56, .02], [-.64, -.18]], m); fin(g, [[.02, .12], [-.12, .24], [-.22, .07]], d); fin(g, [[-.24, .05], [-.33, .11], [-.36, .03]], d); return g;
     }
   };
 
@@ -64,7 +75,11 @@
     aal: { kind: 3, zone: 2, gr: 3, n: 2, len: [2.6, 4], sp: 1.6, beh: 'eel', gloss: .6, h: [3, 14], glow: [.3, .8, 1], gk: .28, gs: .35 },
     laterne: { kind: 0, zone: 2, gr: 3, n: 1, len: [1.1, 1.5], sp: .5, beh: 'angler', gloss: .3, h: [1.6, 3] },
     kalmar: { kind: 0, zone: 2, gr: 2, n: 4, len: [.8, 1.1], sp: 1.3, beh: 'squid', gloss: .7, h: [4, 14], glow: [1, .35, .4], gk: .25, gs: .3 },
-    riese: { kind: 5, zone: 2, gr: 1, n: 1, len: [46, 46], sp: 2.6, beh: 'giant', gloss: .25, h: [18, 30] }
+    riese: { kind: 5, zone: 2, gr: 1, n: 1, len: [46, 46], sp: 2.6, beh: 'giant', gloss: .25, h: [18, 30] },
+    spiegel: { kind: 0, zone: 3, gr: 3, n: 16, len: [.32, .5], sp: 1.3, beh: 'school', gloss: 1.2, h: [0, 0], glow: [.75, .6, 1], gk: .05, gs: .3 },
+    olm: { kind: 3, zone: 3, gr: 3, n: 1, len: [1.1, 1.6], sp: .7, beh: 'olm', gloss: .7, h: [0, 0] },
+    krabbe: { kind: 6, zone: 3, gr: 8, n: 1, len: [.7, 1.2], sp: 3, beh: 'crab', gloss: .4, h: [0, 0], glow: [1, .5, .85], gk: .16, gs: .3 },
+    waechter: { kind: 0, zone: 3, gr: 1, n: 1, len: [9, 9], sp: 2.3, beh: 'guard', gloss: .3, h: [0, 0] }
   };
   F.SP = SP;
   F.geo = k => (k === 'seide' ? GEO.qualle(0xb8d4ea, 0xf4d8ee, .1) : k === 'glut' ? GEO.qualle(0x8a2c14, 0xff8a30, 1) : GEO[k]()).build();
@@ -175,7 +190,7 @@
     },
     // Grabenwanderer: scheut Lampe, Lärm und Hast. Wer still im Dunkeln treibt, wird umkreist.
     giant(e, dt, P, G) {
-      const d = e.p.distanceTo(P.pos); e.t -= dt; const calm = !P.lamp && P.speed < 2.2 && !P.inside, scare = q => { const l = e.p.distanceTo(q.pos); return !q.inside && l < 75 && ((q.lamp && q.dir.dot(_b.copy(e.p).sub(q.pos).normalize()) > .55) || (q.speed > 5.2 && l < 48) || q.pulse); };
+      const d = e.p.distanceTo(P.pos); e.t -= dt; const calm = !P.lamp && P.speed < 2.2 && !P.inside, scare = q => { const l = e.p.distanceTo(q.pos); return (!q.inside || q.ride) && l < 75 && ((q.lamp && q.dir.dot(_b.copy(e.p).sub(q.pos).normalize()) > .55) || (q.speed > 5.2 && l < 48) || q.pulse); };
       if (e.st !== 2 && (F.seen ? F.seen.some(scare) : scare(P))) { e.fear = (e.fear || 0) + dt * (P.pulse ? 60 : 1); if (e.fear > 1.1) { e.st = 2; e.t = 26; e.fear = 0; F.onFlee && F.onFlee(e, P); } } else e.fear = Math.max(0, (e.fear || 0) - dt * .4);
       e.calm = calm && d < 85 ? (e.calm || 0) + dt : Math.max(0, (e.calm || 0) - dt * 2);
       if (e.st === 0 && e.calm > 5) { e.st = 1; F.onCurious && F.onCurious(e, P); } if (e.st === 1 && e.calm <= 0) e.st = 0;
@@ -186,23 +201,55 @@
     }
   };
 
+  /* ---------- Kristallgrotten: Tiere bleiben in ihren Hallen ---------- */
+  const cave = W.cave, hallOf = G => cave.halls[(G.n * 7 + (G.k === 'krabbe' ? G.n : 0)) % 4];
+  Object.assign(BEH, {
+    olm(e, dt, P, G) { // blind: kommt zu allem, was stillhält, und flieht vor Hast
+      const d = e.p.distanceTo(P.pos); e.t -= dt; if (P.speed > 2.2 && d < 10 && !P.inside) { e.st = 1; e.t = 4; }
+      if (e.st === 1) { _a.copy(e.p).sub(P.pos).setLength(3.4); if (e.t < 0) e.st = 0; } else if (d < 16 && P.speed < 1.2 && !P.inside) { toward(e, P.pos, d > 1.7 ? 1.3 : -.3); _a.x += Math.cos(P.t * .8) * .35; _a.y += Math.sin(P.t * 1.1) * .25; } else toward(e, G.goal, e.s.sp);
+      steer(e, _a, 1.6, dt); e.am = .05 + e.v.length() * .012; e.rate = 3 + e.v.length() * 2;
+    },
+    crab(e, dt, P) { // sitzt als Kristall getarnt da und rennt erst im letzten Moment seitwärts davon
+      const d = e.p.distanceTo(P.pos); e.t -= dt; if (e.st === 0 && d < 3.4 && !P.inside && P.speed > .5) { e.st = 1; e.t = rr(1.6, 2.8); _a.copy(e.p).sub(P.pos); _a.y = 0; _a.setLength(3.2); e.v.copy(_a); }
+      if (e.st === 1) { const x = e.p.x + e.v.x * dt, z = e.p.z + e.v.z * dt, y = cave.floor(x, e.p.y + 1.2, z); if (y === null || Math.abs(y - e.p.y) > 1) { const c = e.v.x; e.v.x = -e.v.z; e.v.z = c; } else e.p.set(x, damp(e.p.y, y, 14, dt), z); e.am = 1; e.rate = 14; if (e.t < 0) { e.st = 0; e.v.multiplyScalar(.004); } } else { e.am = 0; e.rate = 0; } e.gl = .8 + .2 * Math.sin(P.t + e.i);
+    },
+    guard(e, dt, P, G) { // zieht seine Runde, reagiert auf Licht und Lärm
+      const d = e.p.distanceTo(P.pos), out = P.inside && !P.ride, R1 = cave.route; e.t -= dt; e.cool = (e.cool || 0) - dt; e.wp = (e.wp || 0) % R1.length;
+      if (P.pulse && d < 30) { e.st = 2; e.t = 11; e.cool = 25; }
+      const alarmed = !out && P.zone === 3 && d < 27 && (P.lamp || P.speed > (P.ride ? 3.4 : 2.4)); e.mad = clamp((e.mad || 0) + (alarmed ? dt * .55 : -dt * .4), 0, 1);
+      if (e.st === 0) { const w = R1[e.wp]; _c.set(...w); if (e.p.distanceTo(_c) < 6) e.wp++; toward(e, _c, e.s.sp); if (e.mad > .35 && d < 27 && !out) { _b.copy(P.pos).sub(e.p).normalize().multiplyScalar(1.6); _a.add(_b); } if (e.mad >= 1 && e.cool < 0) { e.st = 1; e.t = 5; F.onCharge && F.onCharge(e, P); } }
+      else if (e.st === 1) { toward(e, P.pos, 8.2); if (d < (P.ride ? 5 : 3)) { F.onBite && F.onBite(e, 34, P); e.st = 2; e.t = 7; e.cool = 16; e.mad = 0; } if (e.t < 0 || out) { e.st = 0; e.cool = 8; e.mad = 0; } }
+      else { _c.set(...R1[e.wp]); toward(e, _c, 5); if (e.p.distanceTo(_c) < 6) e.wp++; if (e.t < 0) e.st = 0; }
+      steer(e, _a, e.st === 1 ? 3 : 1, dt); e.gl = .8 + e.mad * 1.4; e.am = .09 + e.v.length() * .008; e.rate = 1.6 + e.v.length() * .8;
+    }
+  });
+  const caveStep = (G, dt, ps, solids) => {
+    if (!ps.some(q => q.pos.y < -150 && q.pos.distanceTo(cave.center) < 125)) { G.off = true; for (const e of G.m) if (e.p.y > -450) e.p.y = -500; return; }
+    const H = hallOf(G);
+    if (G.off) { G.off = false; G.mode = 0; G.t = 0; cave.point(H, 3, G.home); G.goal.copy(G.home); if (G.k === 'krabbe') { const y = cave.floor(G.home.x, G.home.y, G.home.z); if (y !== null) G.home.y = y; } if (G.k === 'waechter') G.home.set(...cave.route[4]); for (const e of G.m) { e.p.copy(G.home); if (G.s.n > 1) e.p.add(_a.set(rr(-1.5, 1.5), rr(-1, 1), rr(-1.5, 1.5))); e.v.set(rr(-1, 1), 0, rr(-1, 1)); if (G.k === 'krabbe') e.v.multiplyScalar(.01); e.st = 0; e.t = rr(0, 5); e.mad = 0; e.wp = 5; e.gl = 1; } }
+    if ((G.t -= dt) < 0) { G.t = rr(6, 13); cave.point(H, G.k === 'spiegel' ? 4 : 2.5, G.goal); }
+    for (const e of G.m) { const P = near(ps, e.p); e.P = P; BEH[G.s.beh](e, dt, P, G); if (G.k !== 'krabbe') F.move(e, dt, solids); }
+  };
+
   F.BEH = BEH;
   const near = (ps, p) => { let b = ps[0], bd = 1e9; for (const q of ps) { const d = q.pos.distanceToSquared(p) + (q.inside ? 900 : 0); if (d < bd) { bd = d; b = q; } } return b; }; F.near = near;
   const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   // Ein Bewegungsschritt mit Hindernissen: Boden, Oberfläche, Module und Felsen
   F.move = (e, dt, solids) => {
+    if (e.s.zone === 3) { const r = e.k === 'waechter' ? 2.2 : .5, d = cave.d(e.p.x + e.v.x * .4, e.p.y + e.v.y * .4, e.p.z + e.v.z * .4); if (d < r + 1.6) { cave.grad(e.p, _d); e.v.addScaledVector(_d, (r + 1.6 - d) * (e.L > 5 ? .12 : .5)); } e.p.addScaledVector(e.v, dt); if (cave.d(e.p.x, e.p.y, e.p.z) < r * .6) e.p.addScaledVector(cave.grad(e.p, _d), Math.min(.5, r - cave.d(e.p.x, e.p.y, e.p.z))); e.ph += e.rate * dt; return; }
     const h = W.height(e.p.x + e.v.x * .5, e.p.z + e.v.z * .5), mn = e.s.beh === 'ray' ? .03 : Math.max(.35, e.L * .25);
     if (e.p.y < h + mn) { e.v.y = Math.max(e.v.y, (h + mn - e.p.y) * 3); } if (e.p.y > -.7 && e.v.y > 0) e.v.y = 0;
     for (const o of solids) { const dx = e.p.x - o.x, dy = e.p.y - o.y, dz = e.p.z - o.z, r = o.r + .5 + Math.min(e.L * .3, 3), d2 = dx * dx + dy * dy + dz * dz; if (d2 < r * r) { const l = Math.sqrt(d2) || 1, k = (r - l) * 4; e.v.x += dx / l * k; e.v.y += dy / l * k * .6; e.v.z += dz / l * k; } }
     e.p.addScaledVector(e.v, dt); e.ph += e.rate * dt;
   };
   // Wer weit weg taucht, soll auch Tiere sehen: abgelegene Gruppen ziehen dorthin um
-  let shareT = 0; const share = ps => { for (const P of ps) { if (P.inside) continue; for (const k in SP) { const s = SP[k]; if (s.zone !== P.zone || k === 'riese') continue; const gs = F.groups.filter(q => q.k === k); if (gs.some(q => !q.off && flat(q.home, P.pos) < 105)) continue; const G = gs.find(q => q.off || ps.every(q2 => flat(q.home, q2.pos) > 64)); if (G) spawn(G, P.pos); } } };
+  let shareT = 0; const share = ps => { for (const P of ps) { if (P.inside) continue; for (const k in SP) { const s = SP[k]; if (s.zone !== P.zone || k === 'riese' || s.zone === 3) continue; const gs = F.groups.filter(q => q.k === k); if (gs.some(q => !q.off && flat(q.home, P.pos) < 105)) continue; const G = gs.find(q => q.off || ps.every(q2 => flat(q.home, q2.pos) > 64)); if (G) spawn(G, P.pos); } } };
 
   // Verhalten aller Tiere. ps: Wahrnehmung jedes Tauchers {id, pos, dir, speed, lamp, inside, day, hp, t, frame, pulse, blink, zone}
   F.think = (dt, ps, solids) => {
     F.seen = ps.length > 1 ? ps : null; if (F.seen && (shareT -= dt) < 0) { shareT = 4; share(ps); }
     for (const G of F.groups) {
+      if (G.s.zone === 3) { caveStep(G, dt, ps, solids); continue; }
       const e0 = G.m[0], b = G.s.beh; let P = near(ps, G.off ? ps[0].pos : G.s.n > 1 ? G.home : e0.p);
       // Angreifer bleiben an der Person dran, die sie sich ausgesucht haben
       if (F.seen) { if (b === 'hunter' && (e0.st === 1 || e0.st === 2) || b === 'angler' && e0.st === 1) { const q = ps.find(q2 => q2.id === G.pid); if (q && !q.inside && q.pos.distanceTo(e0.p) < 44) P = q; } if (b === 'giant' && P.zone !== 2) P = ps.find(q => q.zone === 2 && !q.inside) || P; if (G.off) P = ps[R() * ps.length | 0]; } G.pid = P.id;
@@ -225,13 +272,14 @@
       for (const G of F.groups) if (G.k === k) for (const e of G.m) {
         const T = e.P ? e.P.pos : eye; if (e.p.distanceToSquared(eye) < 22500) vis = true;
         _a.copy(e.v); if (e.back) _a.negate(); if (e.sees && s.beh !== 'eel') _a.copy(T).sub(e.p); if (e.k === 'laterne' && e.st === 0 && e.p.distanceTo(T) < 14) _a.copy(T).sub(e.p);
-        if (e.upright) _a.set(Math.sin(e.i), 0, Math.cos(e.i)); else if (e.vert) _a.set(Math.sin(e.i * 2) * .12, 1, Math.cos(e.i * 2) * .12); else { const hl = Math.hypot(_a.x, _a.z); if (e.s.beh !== 'eel') _a.y = clamp(_a.y, -hl * .7 - .02, hl * .7 + .02); }
+        if (s.beh === 'crab') _a.set(-e.v.z, 0, e.v.x); if (e.upright) _a.set(Math.sin(e.i), 0, Math.cos(e.i)); else if (e.vert) _a.set(Math.sin(e.i * 2) * .12, 1, Math.cos(e.i * 2) * .12); else { const hl = Math.hypot(_a.x, _a.z); if (e.s.beh !== 'eel') _a.y = clamp(_a.y, -hl * .7 - .02, hl * .7 + .02); }
         if (_a.lengthSq() > 1e-5) { _a.normalize(); e.f.lerp(_a, 1 - Math.exp(-(e.L > 10 ? .8 : 5) * dt)).normalize(); }
         _b.crossVectors(e.vert ? _d.set(1, 0, 0) : UP, e.f).normalize(); _c.crossVectors(e.f, _b);
         const L = e.L, w = L * e.puff, o = e.i * 16, f = e.f;
         ar[o] = _b.x * w; ar[o + 1] = _b.y * w; ar[o + 2] = _b.z * w; ar[o + 4] = _c.x * w; ar[o + 5] = _c.y * w; ar[o + 6] = _c.z * w; ar[o + 8] = f.x * L * Math.min(e.puff, 1.25); ar[o + 9] = f.y * L * Math.min(e.puff, 1.25); ar[o + 10] = f.z * L * Math.min(e.puff, 1.25); ar[o + 12] = e.p.x; ar[o + 13] = e.p.y; ar[o + 14] = e.p.z; ar[o + 15] = 1;
         fa.set([e.ph, e.am, e.gl, e.ti], e.i * 4);
         if (s.glow && e.p.y > -400) A.addGlow(e.p.x, e.p.y, e.p.z, s.glow, L * s.gs * 4, s.gk * e.gl * (s.zone === 1 ? 1 - day * .85 : 1));
+        if (k === 'waechter' && e.p.y > -400) [-1, 1].forEach(sd => A.addGlow(e.p.x + (f.x * .41 + _b.x * .11 * sd + _c.x * .045) * L, e.p.y + (f.y * .41 + _b.y * .11 * sd + _c.y * .045) * L, e.p.z + (f.z * .41 + _b.z * .11 * sd + _c.z * .045) * L, [1, lerp(.7, .12, e.mad || (e.st === 1 ? 1 : 0)), .15], 1.3, e.gl * .7));
         if (k === 'laterne' && e.p.y > -400) A.addGlow(e.p.x + f.x * L * .73 + _c.x * L * .35, e.p.y + f.y * L * .73 + _c.y * L * .35, e.p.z + f.z * L * .73 + _c.z * L * .35, [.45, 1, .75], 1.3, .95 * e.gl);
         if (k === 'riese' && e.gl > .05 && vis) for (let i = 0; i < 9; i++)[-1, 1].forEach(sd => { const z = .42 - i * .085, hw = .068 * Math.sin(clamp((.5 - z) * 2.4 + .25, 0, 1.57)) * clamp((z + .5) / .6), y = Math.sin(e.ph + z * 4.2) * e.am * (.1 + .9 * Math.pow(clamp(.5 - z), 1.4)); A.addGlow(e.p.x + (f.x * z + _b.x * hw * sd + _c.x * y) * L, e.p.y + (f.y * z + _b.y * hw * sd + _c.y * y) * L, e.p.z + (f.z * z + _b.z * hw * sd + _c.z * y) * L, [.2, .85, .95], 3.4, .5 * e.gl); });
       }

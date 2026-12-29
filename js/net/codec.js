@@ -1,7 +1,7 @@
 // Übertragungsformat: Lage von Tauchern und Tieren als Zahlenlisten, dazu die Kennung der Weltversion.
 
 /** Muss bei Gastgeber und Mitspielern gleich sein. Bei jeder Änderung am Protokoll erhöhen. */
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 
 /** Kurzfassung der Welt: Unterschiedliche Stände würden Rohstoffe, Korallen und Tiere vertauschen. */
 export function worldMark() {
@@ -14,20 +14,20 @@ const BIT = { inside: 1, lamp: 2, scan: 4, motor: 8, fast: 16, moving: 32 };
 const SCALE = [100, 100, 100, 1000, 1000, 20];
 const int = (v, k) => Math.round(v * k);
 
-/** [x, y, z, Blick waagerecht, Blick senkrecht, Tempo, Zustände, Station] */
+/** [x, y, z, Blick waagerecht, Blick senkrecht, Tempo, Zustände, Station, Platz im Boot] */
 export function packDiver(p) {
   let bits = 0;
   for (const k in BIT) if (k === 'inside' ? p.s.inside : p[k]) bits |= BIT[k];
-  return [p.P.x, p.P.y, p.P.z, p.yaw % (Math.PI * 2), p.pitch, p.speed].map((v, i) => int(v, SCALE[i])).concat(bits, p.s.base);
+  return [p.P.x, p.P.y, p.P.z, p.yaw % (Math.PI * 2), p.pitch, p.speed].map((v, i) => int(v, SCALE[i])).concat(bits, p.s.base, p.s.ride);
 }
 
-/** Liefert { v: [x, y, z, yaw, pitch, speed], base, Zustände } oder null bei unbrauchbaren Werten. */
+/** Liefert { v: [x, y, z, yaw, pitch, speed], base, ride, Zustände } oder null bei unbrauchbaren Werten. */
 export function unpackDiver(p) {
-  if (!Array.isArray(p) || p.length < 8 || !p.every(Number.isFinite)) return null;
-  const s = { v: p.slice(0, 6).map((v, i) => v / SCALE[i]), base: p[7] };
+  if (!Array.isArray(p) || p.length < 9 || !p.every(Number.isFinite)) return null;
+  const s = { v: p.slice(0, 6).map((v, i) => v / SCALE[i]), base: p[7], ride: p[8] >= 1 && p[8] <= 4 ? p[8] | 0 : 0 };
   for (const k in BIT) s[k] = !!(p[6] & BIT[k]);
   const [x, y, z, , pitch, speed] = s.v;
-  return Math.abs(x) < 330 && y > -215 && y < 6 && z > -490 && z < 190 && Math.abs(pitch) < 1.6 && speed >= 0 && speed < 20 && TS.station.bases[s.base] ? s : null;
+  return Math.abs(x) < 330 && y > -265 && y < 6 && z > -490 && z < 190 && Math.abs(pitch) < 1.6 && speed >= 0 && speed < 20 && TS.station.bases[s.base] ? s : null;
 }
 
 /** Einzeltier: [Nummer, x, y, z, Leuchten, Ausschlag, Takt, Fülle, Zustand] */
